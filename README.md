@@ -541,7 +541,7 @@ you can get the globalvariable health in C:
 
 # use the release (easy way):
 (- copy tinycc-mob (i use version 0.9.28rc) into src/tinycc-mob   
-- copy all files from src/tinycc-mob/include (and from .../tinycc-mod/win32/include) to demo/bin/include  )
+- and copy all files from src/tinycc-mob/include (and from .../tinycc-mod/win32/include) to /bin/include  )
 - unpack the release into your project-directory
 - in the inspector press "Add Child Node" and there should be a new node GDTinyCC    
     
