@@ -129,7 +129,9 @@ static GDTinyCC* g_current_compiling_instance = nullptr;
 
 void tcc_error_callback(void *opaque, const char *msg);
 void godot_print(const char *format, ...);
-//void* godot_get_parent(void* node_ptr);
+void godot_print_float(float value);
+void godot_print_int(int value);
+void* godot_get_parent(void* node_ptr);
 void* godot_get_node(void* self, const char *path);
 //GDExtensionVariant godot_get_variant(void* node, const char *property);
 void godot_get_variant(void* node, const char *property, GDExtensionVariant *result);
@@ -169,7 +171,6 @@ void* godot_get_physics_server2D();
 void* godot_get_physics_server3D();  
 void* godot_get_os();
 void* godot_get_input();
-void godot_print_int(int value);
 void godot_connect(void* self, void* node_ptr, const char* signal_name, void* callback_func, void* user_data);
 float godot_randf();
 int godot_randi();
@@ -428,7 +429,14 @@ void GDTinyCC::_ready() {
     } else {
         compile_file();
     }
-    
+
+    // _enter_tree() already ran before the C source was compiled. After
+    // compiling, call the C-side _enter_tree() exactly once for the current
+    // tree entry so initialization order stays _enter_tree -> _ready.
+    if (is_inside_tree()) {
+        call_c_enter_tree();
+    }
+
     if (tcc_state) {
         using ReadyFunc = void(*)(void*);
         ReadyFunc ready_func = (ReadyFunc)tcc_get_symbol((TCCState*)tcc_state, "_ready");
@@ -577,7 +585,9 @@ void GDTinyCC::compile_file() {
     tcc_add_library_path(s, dll_path);
 
     tcc_add_symbol(s, "godot_print", (void*)godot_print);
-    //tcc_add_symbol(s, "godot_get_parent", (void*)godot_get_parent);
+    tcc_add_symbol(s, "godot_print_float", (void*)godot_print_float);
+    tcc_add_symbol(s, "godot_print_int", (void*)godot_print_int);
+    tcc_add_symbol(s, "godot_get_parent", (void*)godot_get_parent);
     tcc_add_symbol(s, "godot_get_node", (void*)godot_get_node);
     tcc_add_symbol(s, "godot_get_variant", (void*)godot_get_variant);
     tcc_add_symbol(s, "godot_set_variant", (void*)godot_set_variant);
@@ -836,6 +846,16 @@ void GDTinyCC::compile_to_object(const String &output_file) {
         return;
     }
 
+    struct CompileContextGuard {
+        GDTinyCC* previous;
+        explicit CompileContextGuard(GDTinyCC* instance) : previous(g_current_compiling_instance) {
+            g_current_compiling_instance = instance;
+        }
+        ~CompileContextGuard() {
+            g_current_compiling_instance = previous;
+        }
+    } compile_guard(this);
+
     TCCState *s = tcc_new();
     if (!s) return;
 
@@ -846,17 +866,53 @@ void GDTinyCC::compile_to_object(const String &output_file) {
     char dll_path[1024];
 #ifdef _WIN32
     HMODULE hModule;
-    GetModuleHandleExA(GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS, (LPCSTR)&godot_print, &hModule);
+    if (!GetModuleHandleExA(GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS, (LPCSTR)&godot_print, &hModule)) {
+        UtilityFunctions::print("error: compile_to_object - no dll handle");
+        tcc_delete(s);
+        return;
+    }
     GetModuleFileNameA(hModule, dll_path, sizeof(dll_path));
+    char *p = strrchr(dll_path, '\\');
 #else
     Dl_info info;
-    dladdr((void*)godot_print, &info);
+    if (dladdr((void*)godot_print, &info) == 0) {
+        UtilityFunctions::print("error: compile_to_object - no so handle");
+        tcc_delete(s);
+        return;
+    }
     strncpy(dll_path, info.dli_fname, sizeof(dll_path) - 1);
+    char *p = strrchr(dll_path, '/');
 #endif
 
+    if (p) *p = '\0';
+
+    String extension_dir(dll_path);
+    tcc_set_lib_path(s, dll_path);
+    tcc_add_library_path(s, dll_path);
+
     tcc_add_include_path(s, dll_path);
+    tcc_add_sysinclude_path(s, dll_path);
+
+    String include_path = extension_dir + PATH_SEPARATOR + "include";
+    tcc_add_include_path(s, include_path.utf8().get_data());
+    tcc_add_sysinclude_path(s, include_path.utf8().get_data());
+
+#ifdef _WIN32
+    String tinycc_include = extension_dir + PATH_SEPARATOR ".." PATH_SEPARATOR ".." PATH_SEPARATOR "src" PATH_SEPARATOR "tinycc-mob" PATH_SEPARATOR "win32" PATH_SEPARATOR "include";
+#else
+    String tinycc_include = extension_dir + PATH_SEPARATOR ".." PATH_SEPARATOR ".." PATH_SEPARATOR "src" PATH_SEPARATOR "tinycc-mob" PATH_SEPARATOR "include";
+    tcc_add_library_path(s, "/usr/lib/x86_64-linux-gnu");
+    tcc_add_include_path(s, "/usr/include/x86_64-linux-gnu");
+    tcc_add_sysinclude_path(s, "/usr/include/x86_64-linux-gnu");
+    tcc_add_include_path(s, "/usr/include");
+    tcc_add_sysinclude_path(s, "/usr/include");
+#endif
+    tcc_add_sysinclude_path(s, tinycc_include.utf8().get_data());
 
     tcc_add_symbol(s, "godot_print", (void*)godot_print);
+    tcc_add_symbol(s, "godot_print_float", (void*)godot_print_float);
+    tcc_add_symbol(s, "godot_print_int", (void*)godot_print_int);
+    tcc_add_symbol(s, "godot_get_parent", (void*)godot_get_parent);
     tcc_add_symbol(s, "godot_get_node", (void*)godot_get_node);
     tcc_add_symbol(s, "godot_get_variant", (void*)godot_get_variant);
     tcc_add_symbol(s, "godot_set_variant", (void*)godot_set_variant);
@@ -966,6 +1022,11 @@ void GDTinyCC::compile_to_object(const String &output_file) {
     tcc_add_symbol(s, "malloc", (void*)malloc);
     tcc_add_symbol(s, "free", (void*)free);
 
+    String libtcc1_path = extension_dir + PATH_SEPARATOR + "lib" + PATH_SEPARATOR + "libtcc1.a";
+    if (tcc_add_file(s, libtcc1_path.utf8().get_data()) < 0) {
+        UtilityFunctions::print("error: compile_to_object - could not load libtcc1.a");
+    }
+
     String full_path = source_file;
     if (!source_file.begins_with("res://"))
         full_path = "res://" + source_file;
@@ -985,13 +1046,24 @@ void GDTinyCC::compile_to_object(const String &output_file) {
         return;
     }
 
-    if (tcc_output_file(s, output_file.utf8().get_data()) < 0) {
-        UtilityFunctions::print("failed to write object file");
+    String path = output_file;
+    if (!path.begins_with("res://") && !path.begins_with("user://") && !path.is_absolute_path()) {
+        path = "res://" + path;
+    }
+    String abs_path = path.is_absolute_path()
+        ? path
+        : ProjectSettings::get_singleton()->globalize_path(path);
+    abs_path = abs_path.replace("\\", "/");
+
+    DirAccess::make_dir_recursive_absolute(abs_path.get_base_dir());
+
+    if (tcc_output_file(s, abs_path.utf8().get_data()) < 0) {
+        UtilityFunctions::print("failed to write object file: ", abs_path);
+    } else {
+        UtilityFunctions::print("compiled object saved: ", abs_path);
     }
 
     tcc_delete(s);
-
-    UtilityFunctions::print("compiled object saved: ", output_file);
 }
 
 
@@ -1005,7 +1077,9 @@ void GDTinyCC::load_object(const String &object_file) {
     // Godot API wieder registrieren
 
     tcc_add_symbol(s, "godot_print", (void*)godot_print);
-    //tcc_add_symbol(s, "godot_get_parent", (void*)godot_get_parent);
+    tcc_add_symbol(s, "godot_print_float", (void*)godot_print_float);
+    tcc_add_symbol(s, "godot_print_int", (void*)godot_print_int);
+    tcc_add_symbol(s, "godot_get_parent", (void*)godot_get_parent);
     tcc_add_symbol(s, "godot_get_node", (void*)godot_get_node);
     tcc_add_symbol(s, "godot_get_variant", (void*)godot_get_variant);
     tcc_add_symbol(s, "godot_set_variant", (void*)godot_set_variant);
@@ -1127,7 +1201,11 @@ tcc_add_symbol(s, "godot_get_child_at", (void*)godot_get_child_at);
         return;
     }
 
+    TCCState* old_s = (TCCState*)tcc_state;
     tcc_state = s;
+    if (old_s) {
+        tcc_delete(old_s);
+    }
 
     using MainFunc = void(*)();
     MainFunc main_func = (MainFunc)tcc_get_symbol(s, "main");
@@ -1184,7 +1262,9 @@ void GDTinyCC::load_object_file() {
     tcc_add_library_path(s, dll_path);
 
     tcc_add_symbol(s, "godot_print", (void*)godot_print);
-    //tcc_add_symbol(s, "godot_get_parent", (void*)godot_get_parent);
+    tcc_add_symbol(s, "godot_print_float", (void*)godot_print_float);
+    tcc_add_symbol(s, "godot_print_int", (void*)godot_print_int);
+    tcc_add_symbol(s, "godot_get_parent", (void*)godot_get_parent);
     tcc_add_symbol(s, "godot_get_node", (void*)godot_get_node);
     tcc_add_symbol(s, "godot_get_variant", (void*)godot_get_variant);
     tcc_add_symbol(s, "godot_set_variant", (void*)godot_set_variant);
@@ -1350,7 +1430,11 @@ tcc_add_symbol(s, "godot_get_child_at", (void*)godot_get_child_at);
         return;
     }
 
+    TCCState* old_s = (TCCState*)tcc_state;
     tcc_state = s;
+    if (old_s) {
+        tcc_delete(old_s);
+    }
 
     using MainFunc = void(*)();
     MainFunc main_func = (MainFunc)tcc_get_symbol(s, "main");
@@ -1403,6 +1487,24 @@ void godot_print(const char *format, ...) {
     vsnprintf(buffer, sizeof(buffer), format, args);
     va_end(args);
     UtilityFunctions::print(buffer);
+}
+
+void godot_print_float(float value) {
+    godot_print("%g", (double)value);
+}
+
+void godot_print_int(int value) {
+    godot_print("%d", value);
+}
+
+void* godot_get_parent(void* node_ptr) {
+    if (!node_ptr) {
+        return nullptr;
+    }
+
+    godot::Object* obj = static_cast<godot::Object*>(node_ptr);
+    godot::Node* node = godot::Object::cast_to<godot::Node>(obj);
+    return node ? static_cast<void*>(node->get_parent()) : nullptr;
 }
 
 
@@ -1462,14 +1564,6 @@ void* godot_get_rendering_server() {
     return godot::RenderingServer::get_singleton();
 }
 
-void* godot_get_physics_server_2d() {
-    return godot::PhysicsServer2D::get_singleton();
-}
-
-void* godot_get_physics_server_3d() {
-    return godot::PhysicsServer3D::get_singleton();
-}
-
 void* godot_get_engine() {
     return godot::Engine::get_singleton();
 }
@@ -1517,7 +1611,7 @@ void godot_set_variant(void* node_ptr, const char* property, GDExtensionVariant 
         return;
     }
     
-    godot::Node* node = static_cast<godot::Node*>(node_ptr);
+    godot::Object* object = static_cast<godot::Object*>(node_ptr);
     godot::Variant value;
     
     switch (variant.type) {
@@ -1535,6 +1629,13 @@ void godot_set_variant(void* node_ptr, const char* property, GDExtensionVariant 
             break;
         case VARTYPE_STRING:
             value = godot::Variant(godot::String(variant.value.s));
+            break;
+        case VARTYPE_STRING_NAME:
+            if (variant.ptr) {
+                value = godot::Variant(*static_cast<godot::StringName*>(variant.ptr));
+            } else {
+                value = godot::Variant(godot::StringName(godot::String(variant.value.s)));
+            }
             break;
         case VARTYPE_VECTOR2:
             value = godot::Variant(godot::Vector2(variant.value.vec2.x, variant.value.vec2.y));
@@ -1558,6 +1659,14 @@ void godot_set_variant(void* node_ptr, const char* property, GDExtensionVariant 
         //        value = godot::Variant(*static_cast<godot::PackedVector3Array*>(variant.ptr));
         //    }
         //    break;
+        case VARTYPE_RECT2:
+            value = godot::Variant(godot::Rect2(
+                variant.value.rect2.position.x,
+                variant.value.rect2.position.y,
+                variant.value.rect2.size.x,
+                variant.value.rect2.size.y
+            ));
+            break;
         case VARTYPE_RECT2I:
             value = godot::Variant(godot::Rect2i(variant.value.rect2i.position.x, variant.value.rect2i.position.y, variant.value.rect2i.size.x, variant.value.rect2i.size.y));
             break;
@@ -1591,7 +1700,7 @@ void godot_set_variant(void* node_ptr, const char* property, GDExtensionVariant 
             return;
     }
     
-    node->set(property, value);
+    object->set(property, value);
 }
 
 void* godot_instantiate(void* self, const char* scene_path) {
@@ -1989,7 +2098,7 @@ godot::Variant variant_from_ext(const GDExtensionVariant& ext) {
                 godot::StringName* sn_ptr = static_cast<godot::StringName*>(ext.ptr);
                 value = godot::Variant(*sn_ptr);
             } else {
-                value = godot::Variant();
+                value = godot::Variant(godot::StringName(godot::String(ext.value.s)));
             }
         } break;
 
@@ -2124,11 +2233,12 @@ GDExtensionVariant variant_to_ext(const godot::Variant& value) {
             result.type = VARTYPE_STRING_NAME;
             godot::String str;
 
-            if (value.get_type() == Variant::STRING) {
+            if (value.get_type() == Variant::STRING_NAME) {
+                str = godot::String(godot::StringName(value));
+            } else if (value.get_type() == Variant::STRING) {
                 str = value;
-            } else if (value.get_type() == Variant::STRING_NAME) {
-                str = godot::String(value);
             }
+
             godot::PackedByteArray utf8 = str.to_utf8_buffer();
             int len = (int)MIN(sizeof(result.value.s) - 1, (size_t)utf8.size());
             if (len > 0) {
@@ -2360,59 +2470,95 @@ void godot_emit_signal(void* node_ptr, const char* signal_name, int arg_count, G
     }
 }
 */
-void godot_emit_signal(void* node_ptr, const char* signal_name, int arg_count, GDExtensionVariant* args) {
-    if (!node_ptr) return;
-    godot::Node* node = static_cast<godot::Node*>(node_ptr);
-    godot::StringName sn(signal_name);
+void SignalHandler::_bind_methods() {
+    MethodInfo info;
+    info.name = "_on_signal_callback";
+    ClassDB::bind_vararg_method(METHOD_FLAGS_DEFAULT, "_on_signal_callback", &SignalHandler::_on_signal_callback, info);
+}
 
-    if (arg_count == 0) {
-        node->emit_signal(sn);
+void SignalHandler::_on_signal_callback(const Variant **p_args, GDExtensionInt p_arg_count, GDExtensionCallError &r_error) {
+    r_error.error = GDEXTENSION_CALL_OK;
+    r_error.argument = 0;
+    r_error.expected = 0;
+
+    if (!callback_func) {
         return;
     }
 
-    godot::Variant* variant_args = memnew_arr(godot::Variant, arg_count);
-    for (int i = 0; i < arg_count; i++) {
-        variant_args[i] = variant_from_ext(args[i]);
+    std::vector<GDExtensionVariant> ext_args;
+    if (p_arg_count > 0) {
+        ext_args.resize((size_t)p_arg_count);
+        for (GDExtensionInt i = 0; i < p_arg_count; i++) {
+            ext_args[(size_t)i] = variant_to_ext(*p_args[i]);
+        }
     }
 
-    const godot::Variant** arg_ptrs = memnew_arr(const godot::Variant*, arg_count);
-    for (int i = 0; i < arg_count; i++) arg_ptrs[i] = &variant_args[i];
+    // C-Callback: void callback(void* user_data, int arg_count, GDExtensionVariant* args)
+    using CallbackFunc = void (*)(void*, int, GDExtensionVariant*);
+    CallbackFunc func = reinterpret_cast<CallbackFunc>(callback_func);
+    func(user_data, (int)ext_args.size(), ext_args.empty() ? nullptr : ext_args.data());
 
-    node->emit_signal(sn, arg_ptrs, arg_count);
+    for (auto &arg : ext_args) {
+        godot_free_variant(&arg);
+    }
+}
 
-    memdelete_arr(arg_ptrs);
-    memdelete_arr(variant_args);
+void godot_emit_signal(void* node_ptr, const char* signal_name, int arg_count, GDExtensionVariant* args) {
+    if (!node_ptr || !signal_name) return;
+
+    godot::Object* object = static_cast<godot::Object*>(node_ptr);
+
+    // Object::emit_signal is variadic in godot-cpp and cannot spread a runtime
+    // argument array. callv() does the spread for us.
+    godot::Array signal_args;
+    signal_args.push_back(godot::Variant(godot::StringName(signal_name)));
+    for (int i = 0; args && i < arg_count; i++) {
+        signal_args.push_back(variant_from_ext(args[i]));
+    }
+
+    object->callv("emit_signal", signal_args);
 }
 
 
 bool GDTinyCC::connect_signal(void* node_ptr, const char* signal_name, void* callback_func, void* user_data) {
-    if (!node_ptr || !callback_func) {
+    if (!node_ptr || !signal_name || !callback_func) {
         UtilityFunctions::print("godot_connect: invalid parameters");
         return false;
     }
     
     godot::Node* node = static_cast<godot::Node*>(node_ptr);
     godot::StringName signal_sn(signal_name);
-    
+
+    if (!node->has_signal(signal_sn)) {
+        UtilityFunctions::print("godot_connect: unknown signal: ", signal_name);
+        return false;
+    }
+
     godot::SignalHandler* handler = memnew(godot::SignalHandler);
     handler->callback_func = callback_func;
     handler->user_data = user_data;
-    
+
+    Error err = node->connect(signal_sn, godot::Callable(handler, "_on_signal_callback"));
+    if (err != OK) {
+        UtilityFunctions::print("godot_connect: failed to connect signal: ", signal_name);
+        memdelete(handler);
+        return false;
+    }
+
     SignalConnection conn;
-    conn.node = node;
+    conn.node_id = node->get_instance_id();
     conn.signal = signal_sn;
     conn.handler = handler;
     signal_connections.push_back(conn);
-    
-    Error err = node->connect(signal_sn, godot::Callable(handler, "_on_signal_callback"));
-    
-    return err == OK;
+
+    return true;
 }
 
 void GDTinyCC::disconnect_all_signals() {
     for (auto& conn : signal_connections) {
-        if (conn.node) {
-            conn.node->disconnect(conn.signal, godot::Callable(conn.handler, "_on_signal_callback"));
+        godot::Object* node = godot::ObjectDB::get_instance(conn.node_id);
+        if (node) {
+            node->disconnect(conn.signal, godot::Callable(conn.handler, "_on_signal_callback"));
         }
         memdelete(conn.handler);
     }
@@ -2430,6 +2576,19 @@ void godot_connect(void* self, void* node_ptr, const char* signal_name, void* ca
     }
 }
 
+void GDTinyCC::call_c_enter_tree() {
+    if (c_enter_tree_called || !tcc_state) {
+        return;
+    }
+
+    using Func = void(*)();
+    Func f = (Func)tcc_get_symbol((TCCState*)tcc_state, "_enter_tree");
+    if (f) {
+        f();
+    }
+    c_enter_tree_called = true;
+}
+
 void GDTinyCC::_enter_tree() {
     if (enable_2d_drawing && !drawing_node) {
         drawing_canvas = memnew(CanvasLayer);
@@ -2443,11 +2602,7 @@ void GDTinyCC::_enter_tree() {
         // opt: drawing_node->set_position(Vector2(0,0));
     }
 
-    if (tcc_state) {
-        using Func = void(*)();
-        Func f = (Func)tcc_get_symbol((TCCState*)tcc_state, "_enter_tree");
-        if (f) f();
-    }
+    call_c_enter_tree();
     //setup_drawing_layer();
 }
 
@@ -2466,6 +2621,7 @@ void GDTinyCC::_exit_tree() {
         Func f = (Func)tcc_get_symbol((TCCState*)tcc_state, "_exit_tree");
         if (f) f();
     }
+    c_enter_tree_called = false;
     disconnect_all_signals();
     Node::_exit_tree();
 }
@@ -2807,21 +2963,17 @@ void godot_call_deferred(void* node_ptr, const char* method_name,
         return;
     }
 
-    godot::Node* node = static_cast<godot::Node*>(node_ptr);
-    godot::StringName method(method_name);
+    godot::Object* object = static_cast<godot::Object*>(node_ptr);
 
-    if (arg_count == 0 || args == nullptr) {
-
-        node->call_deferred(method);
-        return;
-    }
-
+    // call_deferred is variadic in godot-cpp and cannot spread a runtime
+    // argument array. callv() expands the array into the deferred call.
     godot::Array call_args;
-    for (int i = 0; i < arg_count; i++) {
+    call_args.push_back(godot::Variant(godot::StringName(method_name)));
+    for (int i = 0; args && i < arg_count; i++) {
         call_args.push_back(variant_from_ext(args[i]));
     }
 
-    node->call_deferred(method, call_args);
+    object->callv("call_deferred", call_args);
 }
 
 static std::vector<godot::Ref<godot::FileAccess>> g_open_files;
@@ -2867,8 +3019,11 @@ void godot_file_close(void* handle) {
     godot::FileAccess* fa = static_cast<godot::FileAccess*>(handle);
     for (auto it = g_open_files.begin(); it != g_open_files.end(); ++it) {
         if ((*it).ptr() == fa) {
+            // Close while the Ref still owns the object; erasing first could
+            // destroy the FileAccess before close() runs.
+            (*it)->close();
             g_open_files.erase(it);
-            break;
+            return;
         }
     }
     fa->close();
@@ -3006,12 +3161,14 @@ void GDTinyCC::recompile() {
         compile_errors.clear();
         compile_warnings.clear();
 
-        tcc_delete(old_s);
+        // Keep the old TCC state alive until the new module has copied the
+        // hot-reload variables. var_state points into the old module's memory.
         tcc_state = nullptr;
 
         compile_file();
 
         if (compile_error_count > 0 || !tcc_state) {
+            tcc_delete(old_s);
             compile_error_count = 0;
             compile_warning_count = 0;
             last_compile_error = "";
@@ -3026,6 +3183,8 @@ void GDTinyCC::recompile() {
         if (new_set) {
             new_set(var_state);
         }
+
+        tcc_delete(old_s);
     } else {
         compile_error_count = 0;
         compile_warning_count = 0;

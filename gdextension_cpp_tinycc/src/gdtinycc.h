@@ -107,16 +107,8 @@ class SignalHandler : public Node {
 public:
     void* callback_func = nullptr;
     void* user_data = nullptr;
-    void _on_signal_callback() {
-        if (callback_func) {
-            using CallbackFunc = void(*)(void*);
-            CallbackFunc func = (CallbackFunc)callback_func;
-            func(user_data);
-        }
-    }
-    static void _bind_methods() {
-        ClassDB::bind_method(D_METHOD("_on_signal_callback"), &SignalHandler::_on_signal_callback);
-    }
+    void _on_signal_callback(const Variant **p_args, GDExtensionInt p_arg_count, GDExtensionCallError &r_error);
+    static void _bind_methods();
 };
 
 class GDTinyCC : public Node {
@@ -136,9 +128,11 @@ public:
 
 private:
     void *tcc_state;
+    bool c_enter_tree_called = false;
+    void call_c_enter_tree();
 
     struct SignalConnection {
-        Node* node;
+        uint64_t node_id;
         StringName signal;
         SignalHandler* handler;
     };
