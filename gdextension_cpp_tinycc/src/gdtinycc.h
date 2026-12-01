@@ -201,13 +201,15 @@ public:
         if (!parent_tcc || !parent_tcc->get_tcc_state()) return;
         //draw_circle(Vector2(400, 300), 100, Color(1, 0, 0)); //for test
 
-        using DrawFunc = void (*)(void*, void*);
+        // C-side signature is _draw(void* self) where self is the GDTinyCC
+        // instance (see demo/src/main.c and gdtinycc_runtime.h).
+        using DrawFunc = void (*)(void*);
         auto draw_func = reinterpret_cast<DrawFunc>(
             tcc_get_symbol((TCCState*)parent_tcc->get_tcc_state(), "_draw")
         );
 
         if (draw_func) {
-            draw_func(parent_tcc, this);
+            draw_func(parent_tcc);
         }
     }
 

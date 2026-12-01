@@ -91,6 +91,7 @@
 #include <godot_cpp/classes/theme.hpp>
 #include <godot_cpp/classes/theme_db.hpp>
 #include <godot_cpp/classes/ref_counted.hpp>
+#include <godot_cpp/classes/ref.hpp>
 #include <godot_cpp/variant/packed_color_array.hpp>
 #include <godot_cpp/variant/packed_vector3_array.hpp>
 #include <godot_cpp/classes/global_constants.hpp>
@@ -350,7 +351,11 @@ RaycastHit2D godot_raycast_2d(void* self, float from_x, float from_y, float to_x
 }
 
 static std::vector<godot::Variant> g_loaded_resources;
-static std::vector<godot::Variant> g_created_refs;
+// Owns every RefCounted instance created through godot_create(). Without a Ref
+// the refcount of a freshly memnew'd resource stays at 0, which makes the
+// object unusable as a Variant/Ref and leaks it. Kept for the lifetime of the
+// extension so pointers stored in hot-reload globals stay valid.
+static std::vector<godot::Ref<godot::RefCounted>> g_created_refs;
 
 
 
@@ -407,7 +412,13 @@ GDTinyCC::GDTinyCC() {
     }
     //_current_instance = this;
     UtilityFunctions::print("GDTinyCC v0.7.4 started.");
+    // The C-side callbacks are only invoked when the corresponding process
+    // notification is enabled on the node. Overriding the virtuals alone is
+    // not enough for GDExtension classes.
+    set_process(true);
+    set_physics_process(true);
     set_process_input(true);
+    set_process_unhandled_input(true);
 }
 
 GDTinyCC::~GDTinyCC() {
@@ -515,6 +526,10 @@ void GDTinyCC::compile_file() {
     compile_errors.clear();
     compile_warnings.clear();
     g_loaded_resources.clear();
+
+    // Signal callbacks point into JIT memory. Drop them before the module that
+    // owns those callbacks can be freed.
+    disconnect_all_signals();
 
     if (tcc_state) {
         tcc_delete((TCCState*)tcc_state);
@@ -1201,6 +1216,9 @@ tcc_add_symbol(s, "godot_get_child_at", (void*)godot_get_child_at);
         return;
     }
 
+    // Callbacks stored in signal_connections point into the old module.
+    disconnect_all_signals();
+
     TCCState* old_s = (TCCState*)tcc_state;
     tcc_state = s;
     if (old_s) {
@@ -1429,6 +1447,9 @@ tcc_add_symbol(s, "godot_get_child_at", (void*)godot_get_child_at);
         tcc_delete(s);
         return;
     }
+
+    // Callbacks stored in signal_connections point into the old module.
+    disconnect_all_signals();
 
     TCCState* old_s = (TCCState*)tcc_state;
     tcc_state = s;
@@ -1853,6 +1874,16 @@ void* godot_find_node(void* parent_ptr, const char* name, int recursive) {
 }
 
 
+template <typename T>
+static void* godot_create_tracked() {
+    T* object = memnew(T);
+    godot::RefCounted* ref_counted = godot::Object::cast_to<godot::RefCounted>(object);
+    if (ref_counted) {
+        g_created_refs.emplace_back(godot::Ref<godot::RefCounted>(ref_counted));
+    }
+    return static_cast<void*>(object);
+}
+
 void* godot_create(const char* class_name) {
     godot::StringName class_name_sn(class_name);
     
@@ -1914,7 +1945,7 @@ void* godot_create(const char* class_name) {
         return static_cast<void*>(memnew(godot::Timer));
     }
     if (class_name_sn == godot::StringName("Image")) {
-        return static_cast<void*>(memnew(godot::Image));
+        return godot_create_tracked<godot::Image>();
     }
     if (class_name_sn == godot::StringName("CSGBox3D")) {
         return static_cast<void*>(memnew(godot::CSGBox3D));
@@ -1926,31 +1957,31 @@ void* godot_create(const char* class_name) {
         return static_cast<void*>(memnew(godot::TextureRect));
     }
     if (class_name_sn == godot::StringName("ImageTexture")) {
-        return static_cast<void*>(memnew(godot::ImageTexture));
+        return godot_create_tracked<godot::ImageTexture>();
     }
     if (class_name_sn == godot::StringName("StandardMaterial3D")) {
-        return static_cast<void*>(memnew(godot::StandardMaterial3D));
+        return godot_create_tracked<godot::StandardMaterial3D>();
     }
     if (class_name_sn == godot::StringName("ShaderMaterial")) {
-        return static_cast<void*>(memnew(godot::ShaderMaterial));
+        return godot_create_tracked<godot::ShaderMaterial>();
     }
     if (class_name_sn == godot::StringName("Gradient")) {
-        return static_cast<void*>(memnew(godot::Gradient));
+        return godot_create_tracked<godot::Gradient>();
     }
     if (class_name_sn == godot::StringName("Curve")) {
-        return static_cast<void*>(memnew(godot::Curve));
+        return godot_create_tracked<godot::Curve>();
     }
     if (class_name_sn == godot::StringName("ArrayMesh")) {
-        return static_cast<void*>(memnew(godot::ArrayMesh));
+        return godot_create_tracked<godot::ArrayMesh>();
     }
     if (class_name_sn == godot::StringName("BoxMesh")) {
-        return static_cast<void*>(memnew(godot::BoxMesh));
+        return godot_create_tracked<godot::BoxMesh>();
     }
     if (class_name_sn == godot::StringName("SphereMesh")) {
-        return static_cast<void*>(memnew(godot::SphereMesh));
+        return godot_create_tracked<godot::SphereMesh>();
     }
     if (class_name_sn == godot::StringName("Shader")) {
-        return static_cast<void*>(memnew(godot::Shader));
+        return godot_create_tracked<godot::Shader>();
     }
     if (class_name_sn == godot::StringName("CollisionShape2D")) {
         return static_cast<void*>(memnew(godot::CollisionShape2D));
@@ -1965,7 +1996,7 @@ void* godot_create(const char* class_name) {
         return static_cast<void*>(memnew(godot::TileMapLayer));
     }
     if (class_name_sn == godot::StringName("TileSet")) {
-        return static_cast<void*>(memnew(godot::TileSet));
+        return godot_create_tracked<godot::TileSet>();
     }
     if (class_name_sn == godot::StringName("MeshInstance3D")) {
         return static_cast<void*>(memnew(godot::MeshInstance3D));
@@ -2628,9 +2659,10 @@ void GDTinyCC::_exit_tree() {
 
 void GDTinyCC::_unhandled_input(const Ref<InputEvent> &event) {
     if (tcc_state) {
-        using Func = void(*)(void*);
+        // Same convention as _input(): self + event pointer.
+        using Func = void(*)(void*, void*);
         Func f = (Func)tcc_get_symbol((TCCState*)tcc_state, "_unhandled_input");
-        if (f) f((void*)event.ptr());
+        if (f) f(this, (void*)event.ptr());
     }
 }
 
@@ -3143,6 +3175,10 @@ void GDTinyCC::recompile() {
         compile_file();
         return;
     }
+
+    // Signal handlers hold raw function pointers into the current module.
+    // They must be gone before the module is replaced.
+    disconnect_all_signals();
 
     TCCState* old_s = (TCCState*)tcc_state;
 
