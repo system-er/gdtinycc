@@ -3,6 +3,7 @@
 integrates tinycc(aka TCC) into a Godot node.     
 compile and execute C code directly (both very fast!).    
 WIP (work in progress) - programmed with godot 4.5, tinycc-mob     
+***NEW*** : tested with godot v4.8 RC1    
 the powerful commands godot_get_variant/godot_set_variant and godot_call/godot_call_deferred reach all properties and methods!     
 It's time to dust off the old Kernighan/Ritchie C bible and get it out of the cupboard.    
     
@@ -561,7 +562,8 @@ v0.7.3: added output compiletime
 v0.7.4: found bug crash signal 11   
 v0.7.5: terminated some bugs and new bridgefunctions for tilemaplayer, 2draycast and inputaction   
 v0.7.6: terminated some bugs    
-v0.7.7: terminated some bugs, queue_redraw for 2D and new demo julia.c    
+v0.7.7: terminated some bugs, queue_redraw for 2D and new demo julia.c   
+
 
 
 
