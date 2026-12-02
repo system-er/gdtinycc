@@ -539,7 +539,7 @@ you can get the globalvariable health in C:
     godot_print("Globals.health: %d", vg.value.i);
 ```
 
-# use the release (easy way):
+# use the old release(v0.7.7):
 (- copy tinycc-mob (i use version 0.9.28rc https://github.com/TinyCC/tinycc/tree/mob) into src/tinycc-mob   
 - and copy all files from src/tinycc-mob/include (and for windows from src/tinycc-mod/win32/include) to /bin/include  )    
 - unpack the release into your project-directory
