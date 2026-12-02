@@ -24,6 +24,8 @@
 #include <godot_cpp/classes/texture_rect.hpp>
 #include <godot_cpp/classes/label.hpp>
 #include <godot_cpp/classes/button.hpp>
+#include <godot_cpp/classes/line_edit.hpp>
+#include <godot_cpp/classes/text_edit.hpp>
 #include <godot_cpp/classes/sprite2d.hpp>
 #include <godot_cpp/classes/sprite3d.hpp>
 #include <godot_cpp/classes/camera2d.hpp>
@@ -1524,6 +1526,9 @@ void godot_set_variant(void* node_ptr, const char* property, GDExtensionVariant 
         case VARTYPE_STRING:
             value = godot::Variant(godot::String(variant.value.s));
             break;
+        case VARTYPE_STRING_PTR:
+            value = godot::Variant(godot::String(variant.ptr ? (const char*)variant.ptr : ""));
+            break;
         case VARTYPE_STRING_NAME:
             if (variant.ptr) {
                 value = godot::Variant(*static_cast<godot::StringName*>(variant.ptr));
@@ -1777,6 +1782,12 @@ void* godot_create(const char* class_name) {
     if (class_name_sn == godot::StringName("Button")) {
         return static_cast<void*>(memnew(godot::Button));
     }
+    if (class_name_sn == godot::StringName("LineEdit")) {
+        return static_cast<void*>(memnew(godot::LineEdit));
+    }
+    if (class_name_sn == godot::StringName("TextEdit")) {
+        return static_cast<void*>(memnew(godot::TextEdit));
+    }
     if (class_name_sn == godot::StringName("Sprite2D")) {
         return static_cast<void*>(memnew(godot::Sprite2D));
     }
@@ -1941,6 +1952,9 @@ godot::Variant variant_from_ext(const GDExtensionVariant& ext) {
             break;
         case VARTYPE_STRING:
             value = godot::Variant(godot::String(ext.value.s));
+            break;
+        case VARTYPE_STRING_PTR:
+            value = godot::Variant(godot::String(ext.ptr ? (const char*)ext.ptr : ""));
             break;
         case VARTYPE_VECTOR2:
             return godot::Vector2(ext.value.vec2.x, ext.value.vec2.y);
@@ -2133,7 +2147,7 @@ GDExtensionVariant variant_to_ext(const godot::Variant& value) {
             result.ptr = memnew(godot::PackedByteArray(arr));
             break;
         }
-        case 30:  // PACKED_STRING_ARRAY
+        case 34:  // PACKED_STRING_ARRAY
         {
             result.type = VARTYPE_PACKED_STRING_ARRAY;
             godot::PackedStringArray arr = value;
@@ -2382,6 +2396,8 @@ void godot_call_pod(void* pod_ptr,
         if (strcmp(method_name, "push_back") == 0 && arg_count == 1) {
             if (args[0].type == VARTYPE_STRING) {
                 arr->push_back(godot::String(args[0].value.s));
+            } else if (args[0].type == VARTYPE_STRING_PTR) {
+                arr->push_back(godot::String(args[0].ptr ? (const char*)args[0].ptr : ""));
             } else {
                 arr->push_back(variant_from_ext(args[0]));
             }
@@ -2463,7 +2479,6 @@ void SignalHandler::_on_signal_callback(const Variant **p_args, GDExtensionInt p
         }
     }
 
-    // C-Callback: void callback(void* user_data, int arg_count, GDExtensionVariant* args)
     using CallbackFunc = void (*)(void*, int, GDExtensionVariant*);
     CallbackFunc func = reinterpret_cast<CallbackFunc>(callback_func);
     func(user_data, (int)ext_args.size(), ext_args.empty() ? nullptr : ext_args.data());
