@@ -357,6 +357,123 @@ static std::vector<godot::Variant> g_loaded_resources;
 // extension so pointers stored in hot-reload globals stay valid.
 static std::vector<godot::Ref<godot::RefCounted>> g_created_refs;
 
+static void tcc_register_symbols(TCCState* s) {
+    tcc_add_symbol(s, "godot_print", (void*)godot_print);
+    tcc_add_symbol(s, "godot_print_float", (void*)godot_print_float);
+    tcc_add_symbol(s, "godot_print_int", (void*)godot_print_int);
+    tcc_add_symbol(s, "godot_get_parent", (void*)godot_get_parent);
+    tcc_add_symbol(s, "godot_get_node", (void*)godot_get_node);
+    tcc_add_symbol(s, "godot_get_variant", (void*)godot_get_variant);
+    tcc_add_symbol(s, "godot_set_variant", (void*)godot_set_variant);
+    tcc_add_symbol(s, "godot_instantiate", (void*)godot_instantiate);
+    tcc_add_symbol(s, "godot_create", (void*)godot_create);
+    tcc_add_symbol(s, "godot_add_child", (void*)godot_add_child);
+    tcc_add_symbol(s, "godot_add_child_deferred", (void*)godot_add_child_deferred);
+    tcc_add_symbol(s, "godot_remove_child", (void*)godot_remove_child);
+    tcc_add_symbol(s, "godot_remove_child_deferred", (void*)godot_remove_child_deferred);
+    tcc_add_symbol(s, "godot_get_children_count", (void*)godot_get_children_count);
+    tcc_add_symbol(s, "godot_get_child_at", (void*)godot_get_child_at);
+    tcc_add_symbol(s, "godot_find_node", (void*)godot_find_node);
+    tcc_add_symbol(s, "godot_call", (void*)godot_call);
+    tcc_add_symbol(s, "godot_call_pod", (void*)godot_call_pod);
+    tcc_add_symbol(s, "godot_queue_free", (void*)godot_queue_free);
+    tcc_add_symbol(s, "godot_get_type_name", (void*)godot_get_type_name);
+    tcc_add_symbol(s, "godot_get_ticks_msec", (void*)godot_get_ticks_msec);
+    tcc_add_symbol(s, "godot_delay_msec", (void*)godot_delay_msec);
+    tcc_add_symbol(s, "godot_get_rendering_server", (void*)godot_get_rendering_server);
+    tcc_add_symbol(s, "godot_get_engine", (void*)godot_get_engine);
+    tcc_add_symbol(s, "godot_get_tree", (void*)godot_get_tree);
+    tcc_add_symbol(s, "godot_get_display_server", (void*)godot_get_display_server);
+    tcc_add_symbol(s, "godot_get_os", (void*)godot_get_os);
+    tcc_add_symbol(s, "godot_get_input", (void*)godot_get_input);
+    tcc_add_symbol(s, "godot_emit_signal", (void*)godot_emit_signal);
+    tcc_add_symbol(s, "godot_connect", (void*)godot_connect);
+    tcc_add_symbol(s, "godot_randf", (void*)godot_randf);
+    tcc_add_symbol(s, "godot_randi", (void*)godot_randi);
+    tcc_add_symbol(s, "godot_randf_range", (void*)godot_randf_range);
+    tcc_add_symbol(s, "godot_randi_range", (void*)godot_randi_range);
+    tcc_add_symbol(s, "godot_randomize", (void*)godot_randomize);
+    tcc_add_symbol(s, "godot_draw_rect", (void*)godot_draw_rect);
+    tcc_add_symbol(s, "godot_draw_circle", (void*)godot_draw_circle);
+    tcc_add_symbol(s, "godot_draw_line", (void*)godot_draw_line);
+    tcc_add_symbol(s, "godot_draw_string", (void*)godot_draw_string);
+    tcc_add_symbol(s, "godot_get_drawingnode", (void*)godot_get_drawingnode);
+    tcc_add_symbol(s, "godot_get_drawingcanvas", (void*)godot_get_drawingcanvas);
+    tcc_add_symbol(s, "godot_is_pressed", (void*)godot_is_pressed);
+    tcc_add_symbol(s, "godot_eventcode", (void*)godot_eventcode);
+    tcc_add_symbol(s, "godot_get_global_mouse_position", (void*)godot_get_global_mouse_position);
+    tcc_add_symbol(s, "godot_load_resource", (void*)godot_load_resource);
+    tcc_add_symbol(s, "godot_get_class_name", (void*)godot_get_class_name);
+    tcc_add_symbol(s, "godot_free_variant", (void*)godot_free_variant);
+    tcc_add_symbol(s, "godot_check_collision", (void*)godot_check_collision);
+    tcc_add_symbol(s, "godot_check_collision_3d", (void*)godot_check_collision_3d);
+    tcc_add_symbol(s, "godot_setup_collision_shape", (void*)godot_setup_collision_shape);
+    tcc_add_symbol(s, "godot_get_physics_server2D", (void*)godot_get_physics_server2D);
+    tcc_add_symbol(s, "godot_get_physics_server3D", (void*)godot_get_physics_server3D);
+    tcc_add_symbol(s, "godot_call_deferred", (void*)godot_call_deferred);
+    tcc_add_symbol(s, "godot_file_open", (void*)godot_file_open);
+    tcc_add_symbol(s, "godot_file_read", (void*)godot_file_read);
+    tcc_add_symbol(s, "godot_file_write", (void*)godot_file_write);
+    tcc_add_symbol(s, "godot_file_close", (void*)godot_file_close);
+    tcc_add_symbol(s, "godot_file_seek", (void*)godot_file_seek);
+    tcc_add_symbol(s, "godot_file_get_position", (void*)godot_file_get_position);
+    tcc_add_symbol(s, "godot_file_eof", (void*)godot_file_eof);
+    tcc_add_symbol(s, "godot_file_get_size", (void*)godot_file_get_size);
+    tcc_add_symbol(s, "godot_file_exists", (void*)godot_file_exists);
+    tcc_add_symbol(s, "godot_directory_exists", (void*)godot_directory_exists);
+    tcc_add_symbol(s, "godot_make_dir", (void*)godot_make_dir);
+    tcc_add_symbol(s, "godot_remove_file", (void*)godot_remove_file);
+    tcc_add_symbol(s, "godot_remove_dir", (void*)godot_remove_dir);
+    tcc_add_symbol(s, "godot_tilemaplayer_set_cell", (void*)godot_tilemaplayer_set_cell);
+    tcc_add_symbol(s, "godot_tilemaplayer_set_cell_ex", (void*)godot_tilemaplayer_set_cell_ex);
+    tcc_add_symbol(s, "godot_tilemaplayer_get_cell_source_id", (void*)godot_tilemaplayer_get_cell_source_id);
+    tcc_add_symbol(s, "godot_tilemaplayer_get_cell_atlas_coords", (void*)godot_tilemaplayer_get_cell_atlas_coords);
+    tcc_add_symbol(s, "godot_tilemaplayer_clear", (void*)godot_tilemaplayer_clear);
+    tcc_add_symbol(s, "godot_tilemaplayer_erase_cell", (void*)godot_tilemaplayer_erase_cell);
+    tcc_add_symbol(s, "godot_raycast_2d", (void*)godot_raycast_2d);
+    tcc_add_symbol(s, "godot_is_action_pressed", (void*)godot_is_action_pressed);
+    tcc_add_symbol(s, "godot_is_action_just_pressed", (void*)godot_is_action_just_pressed);
+
+    tcc_add_symbol(s, "sin", (void*)static_cast<double(*)(double)>(std::sin));
+    tcc_add_symbol(s, "cos", (void*)static_cast<double(*)(double)>(std::cos));
+    tcc_add_symbol(s, "tan", (void*)static_cast<double(*)(double)>(std::tan));
+    tcc_add_symbol(s, "atan", (void*)static_cast<double(*)(double)>(std::atan));
+    tcc_add_symbol(s, "atan2", (void*)static_cast<double(*)(double, double)>(std::atan2));
+    tcc_add_symbol(s, "sqrt", (void*)static_cast<double(*)(double)>(std::sqrt));
+    tcc_add_symbol(s, "pow", (void*)static_cast<double(*)(double, double)>(std::pow));
+    tcc_add_symbol(s, "floor", (void*)static_cast<double(*)(double)>(std::floor));
+    tcc_add_symbol(s, "ceil", (void*)static_cast<double(*)(double)>(std::ceil));
+    tcc_add_symbol(s, "fabs", (void*)static_cast<double(*)(double)>(std::fabs));
+    tcc_add_symbol(s, "fmod", (void*)static_cast<double(*)(double, double)>(std::fmod));
+    tcc_add_symbol(s, "abs", (void*)static_cast<int(*)(int)>(std::abs));
+    tcc_add_symbol(s, "log", (void*)static_cast<double(*)(double)>(std::log));
+    tcc_add_symbol(s, "log10", (void*)static_cast<double(*)(double)>(std::log10));
+    tcc_add_symbol(s, "exp", (void*)static_cast<double(*)(double)>(std::exp));
+    tcc_add_symbol(s, "asin", (void*)static_cast<double(*)(double)>(std::asin));
+    tcc_add_symbol(s, "acos", (void*)static_cast<double(*)(double)>(std::acos));
+    tcc_add_symbol(s, "sinh", (void*)static_cast<double(*)(double)>(std::sinh));
+    tcc_add_symbol(s, "cosh", (void*)static_cast<double(*)(double)>(std::cosh));
+    tcc_add_symbol(s, "tanh", (void*)static_cast<double(*)(double)>(std::tanh));
+    tcc_add_symbol(s, "asinh", (void*)static_cast<double(*)(double)>(std::asinh));
+    tcc_add_symbol(s, "acosh", (void*)static_cast<double(*)(double)>(std::acosh));
+    tcc_add_symbol(s, "atanh", (void*)static_cast<double(*)(double)>(std::atanh));
+    tcc_add_symbol(s, "fmin", (void*)static_cast<double(*)(double, double)>(std::fmin));
+    tcc_add_symbol(s, "fmax", (void*)static_cast<double(*)(double, double)>(std::fmax));
+    tcc_add_symbol(s, "round", (void*)static_cast<double(*)(double)>(std::round));
+    tcc_add_symbol(s, "trunc", (void*)static_cast<double(*)(double)>(std::trunc));
+
+    tcc_add_symbol(s, "godot_clamp_float", (void*)godot_clamp_float);
+    tcc_add_symbol(s, "godot_lerp_float", (void*)godot_lerp_float);
+    tcc_add_symbol(s, "godot_lerp_angle", (void*)godot_lerp_angle);
+    tcc_add_symbol(s, "godot_clamp_int", (void*)godot_clamp_int);
+
+    tcc_add_symbol(s, "snprintf", (void*)snprintf);
+    tcc_add_symbol(s, "memset", (void*)memset);
+    tcc_add_symbol(s, "memcpy", (void*)memcpy);
+    tcc_add_symbol(s, "malloc", (void*)malloc);
+    tcc_add_symbol(s, "free", (void*)free);
+}
+
 
 
 void GDTinyCC::_bind_methods() {
@@ -861,6 +978,8 @@ void GDTinyCC::compile_to_object(const String &output_file) {
         return;
     }
 
+    clear_compile_messages();
+
     struct CompileContextGuard {
         GDTinyCC* previous;
         explicit CompileContextGuard(GDTinyCC* instance) : previous(g_current_compiling_instance) {
@@ -924,139 +1043,46 @@ void GDTinyCC::compile_to_object(const String &output_file) {
 #endif
     tcc_add_sysinclude_path(s, tinycc_include.utf8().get_data());
 
-    tcc_add_symbol(s, "godot_print", (void*)godot_print);
-    tcc_add_symbol(s, "godot_print_float", (void*)godot_print_float);
-    tcc_add_symbol(s, "godot_print_int", (void*)godot_print_int);
-    tcc_add_symbol(s, "godot_get_parent", (void*)godot_get_parent);
-    tcc_add_symbol(s, "godot_get_node", (void*)godot_get_node);
-    tcc_add_symbol(s, "godot_get_variant", (void*)godot_get_variant);
-    tcc_add_symbol(s, "godot_set_variant", (void*)godot_set_variant);
-    tcc_add_symbol(s, "godot_instantiate", (void*)godot_instantiate);
-    tcc_add_symbol(s, "godot_create", (void*)godot_create);
-    tcc_add_symbol(s, "godot_add_child", (void*)godot_add_child);
-    tcc_add_symbol(s, "godot_add_child_deferred", (void*)godot_add_child_deferred);
-    tcc_add_symbol(s, "godot_remove_child", (void*)godot_remove_child);
-    tcc_add_symbol(s, "godot_remove_child_deferred", (void*)godot_remove_child_deferred);
-    tcc_add_symbol(s, "godot_get_children_count", (void*)godot_get_children_count);
-    tcc_add_symbol(s, "godot_get_child_at", (void*)godot_get_child_at);
-    tcc_add_symbol(s, "godot_find_node", (void*)godot_find_node);
-    tcc_add_symbol(s, "godot_call", (void*)godot_call);
-    tcc_add_symbol(s, "godot_call_pod", (void*)godot_call_pod);
-    tcc_add_symbol(s, "godot_queue_free", (void*)godot_queue_free);
-    tcc_add_symbol(s, "godot_get_type_name", (void*)godot_get_type_name);
-    tcc_add_symbol(s, "godot_get_ticks_msec", (void*)godot_get_ticks_msec);
-    tcc_add_symbol(s, "godot_delay_msec", (void*)godot_delay_msec);
-    tcc_add_symbol(s, "godot_get_rendering_server", (void*)godot_get_rendering_server);
-    tcc_add_symbol(s, "godot_get_engine", (void*)godot_get_engine);
-    tcc_add_symbol(s, "godot_get_tree", (void*)godot_get_tree);
-    tcc_add_symbol(s, "godot_get_display_server", (void*)godot_get_display_server);
-    tcc_add_symbol(s, "godot_get_os", (void*)godot_get_os);
-    tcc_add_symbol(s, "godot_get_input", (void*)godot_get_input);
-    tcc_add_symbol(s, "godot_emit_signal", (void*)godot_emit_signal);
-    tcc_add_symbol(s, "godot_connect", (void*)godot_connect);
-    tcc_add_symbol(s, "godot_randf", (void*)godot_randf);
-    tcc_add_symbol(s, "godot_randi", (void*)godot_randi);
-    tcc_add_symbol(s, "godot_randf_range", (void*)godot_randf_range);
-    tcc_add_symbol(s, "godot_randi_range", (void*)godot_randi_range);
-    tcc_add_symbol(s, "godot_randomize", (void*)godot_randomize);
-    tcc_add_symbol(s, "godot_draw_rect", (void*)godot_draw_rect);
-    tcc_add_symbol(s, "godot_draw_circle", (void*)godot_draw_circle);
-    tcc_add_symbol(s, "godot_draw_line", (void*)godot_draw_line);
-    tcc_add_symbol(s, "godot_draw_string", (void*)godot_draw_string);
-    tcc_add_symbol(s, "godot_get_drawingnode", (void*)godot_get_drawingnode);
-    tcc_add_symbol(s, "godot_get_drawingcanvas", (void*)godot_get_drawingcanvas);
-    tcc_add_symbol(s, "godot_is_pressed", (void*)godot_is_pressed);
-    tcc_add_symbol(s, "godot_eventcode",(void*)godot_eventcode);
-    tcc_add_symbol(s, "godot_get_global_mouse_position", (void*)godot_get_global_mouse_position);
-    tcc_add_symbol(s, "godot_load_resource", (void*)godot_load_resource);
-    tcc_add_symbol(s, "godot_get_class_name", (void*)godot_get_class_name);
-    tcc_add_symbol(s, "godot_free_variant", (void*)godot_free_variant);
-    tcc_add_symbol(s, "godot_check_collision", (void*)godot_check_collision);
-    tcc_add_symbol(s, "godot_check_collision_3d", (void*)godot_check_collision_3d);
-    tcc_add_symbol(s, "godot_setup_collision_shape", (void*)godot_setup_collision_shape);
-    tcc_add_symbol(s, "godot_get_physics_server2D", (void*)godot_get_physics_server2D);
-    tcc_add_symbol(s, "godot_get_physics_server3D", (void*)godot_get_physics_server3D);
-    tcc_add_symbol(s, "godot_call_deferred", (void*)godot_call_deferred);
-    tcc_add_symbol(s, "godot_file_open", (void*)godot_file_open);
-    tcc_add_symbol(s, "godot_file_read", (void*)godot_file_read);
-    tcc_add_symbol(s, "godot_file_write", (void*)godot_file_write);
-    tcc_add_symbol(s, "godot_file_close", (void*)godot_file_close);
-    tcc_add_symbol(s, "godot_file_seek", (void*)godot_file_seek);
-    tcc_add_symbol(s, "godot_file_get_position", (void*)godot_file_get_position);
-    tcc_add_symbol(s, "godot_file_eof", (void*)godot_file_eof);
-    tcc_add_symbol(s, "godot_file_get_size", (void*)godot_file_get_size);
-    tcc_add_symbol(s, "godot_file_exists", (void*)godot_file_exists);
-    tcc_add_symbol(s, "godot_directory_exists", (void*)godot_directory_exists);
-    tcc_add_symbol(s, "godot_make_dir", (void*)godot_make_dir);
-    tcc_add_symbol(s, "godot_remove_file", (void*)godot_remove_file);
-    tcc_add_symbol(s, "godot_remove_dir", (void*)godot_remove_dir);
-    tcc_add_symbol(s, "godot_tilemaplayer_set_cell", (void*)godot_tilemaplayer_set_cell);
-    tcc_add_symbol(s, "godot_tilemaplayer_set_cell_ex", (void*)godot_tilemaplayer_set_cell_ex);
-    tcc_add_symbol(s, "godot_tilemaplayer_get_cell_source_id", (void*)godot_tilemaplayer_get_cell_source_id);
-    tcc_add_symbol(s, "godot_tilemaplayer_get_cell_atlas_coords", (void*)godot_tilemaplayer_get_cell_atlas_coords);
-    tcc_add_symbol(s, "godot_tilemaplayer_clear", (void*)godot_tilemaplayer_clear);
-    tcc_add_symbol(s, "godot_tilemaplayer_erase_cell", (void*)godot_tilemaplayer_erase_cell);
-    tcc_add_symbol(s, "godot_raycast_2d", (void*)godot_raycast_2d);
-    tcc_add_symbol(s, "godot_is_action_pressed", (void*)godot_is_action_pressed);
-    tcc_add_symbol(s, "godot_is_action_just_pressed", (void*)godot_is_action_just_pressed);
-
-    tcc_add_symbol(s, "sin", (void*)static_cast<double(*)(double)>(std::sin));
-    tcc_add_symbol(s, "cos", (void*)static_cast<double(*)(double)>(std::cos));
-    tcc_add_symbol(s, "tan", (void*)static_cast<double(*)(double)>(std::tan));
-    tcc_add_symbol(s, "atan", (void*)static_cast<double(*)(double)>(std::atan));
-    tcc_add_symbol(s, "atan2", (void*)static_cast<double(*)(double, double)>(std::atan2));
-    tcc_add_symbol(s, "sqrt", (void*)static_cast<double(*)(double)>(std::sqrt));
-    tcc_add_symbol(s, "pow", (void*)static_cast<double(*)(double, double)>(std::pow));
-    tcc_add_symbol(s, "floor", (void*)static_cast<double(*)(double)>(std::floor));
-    tcc_add_symbol(s, "ceil", (void*)static_cast<double(*)(double)>(std::ceil));
-    tcc_add_symbol(s, "fabs", (void*)static_cast<double(*)(double)>(std::fabs));
-    tcc_add_symbol(s, "fmod", (void*)static_cast<double(*)(double, double)>(std::fmod));
-    tcc_add_symbol(s, "abs", (void*)static_cast<int(*)(int)>(std::abs));
-    tcc_add_symbol(s, "log", (void*)static_cast<double(*)(double)>(std::log));
-    tcc_add_symbol(s, "log10", (void*)static_cast<double(*)(double)>(std::log10));
-    tcc_add_symbol(s, "exp", (void*)static_cast<double(*)(double)>(std::exp));
-    tcc_add_symbol(s, "asin", (void*)static_cast<double(*)(double)>(std::asin));
-    tcc_add_symbol(s, "acos", (void*)static_cast<double(*)(double)>(std::acos));
-    tcc_add_symbol(s, "sinh", (void*)static_cast<double(*)(double)>(std::sinh));
-    tcc_add_symbol(s, "cosh", (void*)static_cast<double(*)(double)>(std::cosh));
-    tcc_add_symbol(s, "tanh", (void*)static_cast<double(*)(double)>(std::tanh));
-    tcc_add_symbol(s, "asinh", (void*)static_cast<double(*)(double)>(std::asinh));
-    tcc_add_symbol(s, "acosh", (void*)static_cast<double(*)(double)>(std::acosh));
-    tcc_add_symbol(s, "atanh", (void*)static_cast<double(*)(double)>(std::atanh));
-    tcc_add_symbol(s, "fmin", (void*)static_cast<double(*)(double, double)>(std::fmin));
-    tcc_add_symbol(s, "fmax", (void*)static_cast<double(*)(double, double)>(std::fmax));
-    tcc_add_symbol(s, "round", (void*)static_cast<double(*)(double)>(std::round));
-    tcc_add_symbol(s, "trunc", (void*)static_cast<double(*)(double)>(std::trunc));
-    tcc_add_symbol(s, "godot_clamp_float", (void*)godot_clamp_float);
-    tcc_add_symbol(s, "godot_lerp_float", (void*)godot_lerp_float);
-    tcc_add_symbol(s, "godot_lerp_angle", (void*)godot_lerp_angle);
-    tcc_add_symbol(s, "godot_clamp_int", (void*)godot_clamp_int);
-    tcc_add_symbol(s, "snprintf", (void*)snprintf);
-    tcc_add_symbol(s, "memset", (void*)memset);
-    tcc_add_symbol(s, "memcpy", (void*)memcpy);
-    tcc_add_symbol(s, "malloc", (void*)malloc);
-    tcc_add_symbol(s, "free", (void*)free);
+    tcc_register_symbols(s);
 
     String libtcc1_path = extension_dir + PATH_SEPARATOR + "lib" + PATH_SEPARATOR + "libtcc1.a";
     if (tcc_add_file(s, libtcc1_path.utf8().get_data()) < 0) {
         UtilityFunctions::print("error: compile_to_object - could not load libtcc1.a");
     }
 
-    String full_path = source_file;
-    if (!source_file.begins_with("res://"))
-        full_path = "res://" + source_file;
+    PackedStringArray files_array = source_file.split(",");
+    bool any_file = false;
 
-    Ref<FileAccess> fa = FileAccess::open(full_path, FileAccess::READ);
-    if (fa.is_null()) {
-        UtilityFunctions::print("source open error");
-        tcc_delete(s);
-        return;
+    for (int i = 0; i < files_array.size(); i++) {
+        String file = files_array[i].strip_edges();
+        if (file.is_empty()) continue;
+        any_file = true;
+
+        String full_path = file;
+        if (!file.begins_with("res://")) {
+            full_path = "res://" + file;
+        }
+
+        current_compile_file = full_path;
+
+        Ref<FileAccess> fa = FileAccess::open(full_path, FileAccess::READ);
+        if (fa.is_null()) {
+            UtilityFunctions::print("error: compile_to_object - file open error: ", full_path);
+            tcc_delete(s);
+            return;
+        }
+
+        String source_code = fa->get_as_text();
+
+        if (tcc_compile_string(s, source_code.utf8().get_data()) < 0) {
+            UtilityFunctions::print("compile error: ", full_path);
+            tcc_delete(s);
+            return;
+        }
     }
 
-    String source_code = fa->get_as_text();
-
-    if (tcc_compile_string(s, source_code.utf8().get_data()) < 0) {
-        UtilityFunctions::print("compile error");
+    if (!any_file) {
+        UtilityFunctions::print("error: compile_to_object - no source files to compile");
         tcc_delete(s);
         return;
     }
@@ -1065,9 +1091,9 @@ void GDTinyCC::compile_to_object(const String &output_file) {
     if (!path.begins_with("res://") && !path.begins_with("user://") && !path.is_absolute_path()) {
         path = "res://" + path;
     }
-    String abs_path = path.is_absolute_path()
-        ? path
-        : ProjectSettings::get_singleton()->globalize_path(path);
+    String abs_path = (path.begins_with("res://") || path.begins_with("user://"))
+        ? ProjectSettings::get_singleton()->globalize_path(path)
+        : path;
     abs_path = abs_path.replace("\\", "/");
 
     DirAccess::make_dir_recursive_absolute(abs_path.get_base_dir());
@@ -1084,128 +1110,84 @@ void GDTinyCC::compile_to_object(const String &output_file) {
 
 void GDTinyCC::load_object(const String &object_file) {
 
+    if (object_file.is_empty()) {
+        UtilityFunctions::print("error: load_object - no object file!");
+        return;
+    }
+
+    g_loaded_resources.clear();
+    disconnect_all_signals();
+
+    struct CompileContextGuard {
+        GDTinyCC* previous;
+        explicit CompileContextGuard(GDTinyCC* instance) : previous(g_current_compiling_instance) {
+            g_current_compiling_instance = instance;
+        }
+        ~CompileContextGuard() {
+            g_current_compiling_instance = previous;
+        }
+    } compile_guard(this);
+
     TCCState *s = tcc_new();
     if (!s) return;
 
+    tcc_set_error_func(s, nullptr, tcc_error_callback);
     tcc_set_output_type(s, TCC_OUTPUT_MEMORY);
 
-    // Godot API wieder registrieren
+    char dll_path[1024];
 
-    tcc_add_symbol(s, "godot_print", (void*)godot_print);
-    tcc_add_symbol(s, "godot_print_float", (void*)godot_print_float);
-    tcc_add_symbol(s, "godot_print_int", (void*)godot_print_int);
-    tcc_add_symbol(s, "godot_get_parent", (void*)godot_get_parent);
-    tcc_add_symbol(s, "godot_get_node", (void*)godot_get_node);
-    tcc_add_symbol(s, "godot_get_variant", (void*)godot_get_variant);
-    tcc_add_symbol(s, "godot_set_variant", (void*)godot_set_variant);
-    tcc_add_symbol(s, "godot_instantiate", (void*)godot_instantiate);
-    tcc_add_symbol(s, "godot_create", (void*)godot_create);
-    tcc_add_symbol(s, "godot_add_child", (void*)godot_add_child);
-    tcc_add_symbol(s, "godot_add_child_deferred", (void*)godot_add_child_deferred);
-    tcc_add_symbol(s, "godot_remove_child", (void*)godot_remove_child);
-    tcc_add_symbol(s, "godot_remove_child_deferred", (void*)godot_remove_child_deferred);
-    tcc_add_symbol(s, "godot_get_children_count", (void*)godot_get_children_count);
-tcc_add_symbol(s, "godot_get_child_at", (void*)godot_get_child_at);
-    tcc_add_symbol(s, "godot_find_node", (void*)godot_find_node);
-    tcc_add_symbol(s, "godot_call", (void*)godot_call);
-    tcc_add_symbol(s, "godot_call_pod", (void*)godot_call_pod);
-    //tcc_add_symbol(s, "godot_call_object", (void*)godot_call_object);
-    tcc_add_symbol(s, "godot_queue_free", (void*)godot_queue_free);
-    tcc_add_symbol(s, "godot_get_type_name", (void*)godot_get_type_name);
-    tcc_add_symbol(s, "godot_get_ticks_msec", (void*)godot_get_ticks_msec);
-    tcc_add_symbol(s, "godot_delay_msec", (void*)godot_delay_msec);
-    tcc_add_symbol(s, "godot_get_rendering_server", (void*)godot_get_rendering_server);
-    tcc_add_symbol(s, "godot_get_engine", (void*)godot_get_engine);
-    tcc_add_symbol(s, "godot_get_tree", (void*)godot_get_tree);
-    tcc_add_symbol(s, "godot_get_display_server", (void*)godot_get_display_server);
-    tcc_add_symbol(s, "godot_get_os", (void*)godot_get_os);
-    tcc_add_symbol(s, "godot_get_input", (void*)godot_get_input);
-    tcc_add_symbol(s, "godot_emit_signal", (void*)godot_emit_signal);
-    tcc_add_symbol(s, "godot_connect", (void*)godot_connect);
-    tcc_add_symbol(s, "godot_randf", (void*)godot_randf);
-    tcc_add_symbol(s, "godot_randi", (void*)godot_randi);
-    tcc_add_symbol(s, "godot_randf_range", (void*)godot_randf_range);
-    tcc_add_symbol(s, "godot_randi_range", (void*)godot_randi_range);
-    tcc_add_symbol(s, "godot_randomize", (void*)godot_randomize);
-    tcc_add_symbol(s, "godot_draw_rect", (void*)godot_draw_rect);
-    tcc_add_symbol(s, "godot_draw_circle", (void*)godot_draw_circle);
-    tcc_add_symbol(s, "godot_draw_line", (void*)godot_draw_line);
-    tcc_add_symbol(s, "godot_draw_string", (void*)godot_draw_string);
-    tcc_add_symbol(s, "godot_get_drawingnode", (void*)godot_get_drawingnode);
-    tcc_add_symbol(s, "godot_get_drawingcanvas", (void*)godot_get_drawingcanvas);
-    tcc_add_symbol(s, "godot_is_pressed", (void*)godot_is_pressed);
-    tcc_add_symbol(s, "godot_eventcode",(void*)godot_eventcode);
-    tcc_add_symbol(s, "godot_get_global_mouse_position", (void*)godot_get_global_mouse_position);
-    tcc_add_symbol(s, "godot_load_resource", (void*)godot_load_resource);
-    tcc_add_symbol(s, "godot_get_class_name", (void*)godot_get_class_name);
-    tcc_add_symbol(s, "godot_free_variant", (void*)godot_free_variant);
-    tcc_add_symbol(s, "godot_check_collision", (void*)godot_check_collision);
-    tcc_add_symbol(s, "godot_check_collision_3d", (void*)godot_check_collision_3d);
-    tcc_add_symbol(s, "godot_setup_collision_shape", (void*)godot_setup_collision_shape);
-    tcc_add_symbol(s, "godot_get_physics_server2D", (void*)godot_get_physics_server2D);
-    tcc_add_symbol(s, "godot_get_physics_server3D", (void*)godot_get_physics_server3D);
-    tcc_add_symbol(s, "godot_call_deferred", (void*)godot_call_deferred);
-    tcc_add_symbol(s, "godot_file_open", (void*)godot_file_open);
-    tcc_add_symbol(s, "godot_file_read", (void*)godot_file_read);
-    tcc_add_symbol(s, "godot_file_write", (void*)godot_file_write);
-    tcc_add_symbol(s, "godot_file_close", (void*)godot_file_close);
-    tcc_add_symbol(s, "godot_file_seek", (void*)godot_file_seek);
-    tcc_add_symbol(s, "godot_file_get_position", (void*)godot_file_get_position);
-    tcc_add_symbol(s, "godot_file_eof", (void*)godot_file_eof);
-    tcc_add_symbol(s, "godot_file_get_size", (void*)godot_file_get_size);
-    tcc_add_symbol(s, "godot_file_exists", (void*)godot_file_exists);
-    tcc_add_symbol(s, "godot_directory_exists", (void*)godot_directory_exists);
-    tcc_add_symbol(s, "godot_make_dir", (void*)godot_make_dir);
-    tcc_add_symbol(s, "godot_remove_file", (void*)godot_remove_file);
-    tcc_add_symbol(s, "godot_remove_dir", (void*)godot_remove_dir);
+#ifdef _WIN32
+    HMODULE hModule;
+    if (!GetModuleHandleExA(GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS, (LPCSTR)&godot_print, &hModule)) {
+        UtilityFunctions::print("error: load_object - no dll handle");
+        tcc_delete(s);
+        return;
+    }
+    GetModuleFileNameA(hModule, dll_path, sizeof(dll_path));
+    char *p = strrchr(dll_path, '\\');
+#else
+    Dl_info info;
+    if (dladdr((void*)godot_print, &info) == 0) {
+        UtilityFunctions::print("error: load_object - no so handle");
+        tcc_delete(s);
+        return;
+    }
+    strncpy(dll_path, info.dli_fname, sizeof(dll_path) - 1);
+    char *p = strrchr(dll_path, '/');
+#endif
+    if (p) *p = '\0';
 
-    tcc_add_symbol(s, "godot_tilemaplayer_set_cell", (void*)godot_tilemaplayer_set_cell);
-    tcc_add_symbol(s, "godot_tilemaplayer_set_cell_ex", (void*)godot_tilemaplayer_set_cell_ex);
-    tcc_add_symbol(s, "godot_tilemaplayer_get_cell_source_id", (void*)godot_tilemaplayer_get_cell_source_id);
-    tcc_add_symbol(s, "godot_tilemaplayer_get_cell_atlas_coords", (void*)godot_tilemaplayer_get_cell_atlas_coords);
-    tcc_add_symbol(s, "godot_tilemaplayer_clear", (void*)godot_tilemaplayer_clear);
-    tcc_add_symbol(s, "godot_tilemaplayer_erase_cell", (void*)godot_tilemaplayer_erase_cell);
-    tcc_add_symbol(s, "godot_raycast_2d", (void*)godot_raycast_2d);
-    tcc_add_symbol(s, "godot_is_action_pressed", (void*)godot_is_action_pressed);
-    tcc_add_symbol(s, "godot_is_action_just_pressed", (void*)godot_is_action_just_pressed);
+    tcc_set_lib_path(s, dll_path);
+    tcc_add_library_path(s, dll_path);
+#ifndef _WIN32
+    tcc_add_library_path(s, "/usr/lib/x86_64-linux-gnu");
+#endif
 
-    tcc_add_symbol(s, "sin", (void*)static_cast<double(*)(double)>(std::sin));
-    tcc_add_symbol(s, "cos", (void*)static_cast<double(*)(double)>(std::cos));
-    tcc_add_symbol(s, "tan", (void*)static_cast<double(*)(double)>(std::tan));
-    tcc_add_symbol(s, "atan", (void*)static_cast<double(*)(double)>(std::atan));
-    tcc_add_symbol(s, "atan2", (void*)static_cast<double(*)(double, double)>(std::atan2));
-    tcc_add_symbol(s, "sqrt", (void*)static_cast<double(*)(double)>(std::sqrt));
-    tcc_add_symbol(s, "pow", (void*)static_cast<double(*)(double, double)>(std::pow));
-    tcc_add_symbol(s, "floor", (void*)static_cast<double(*)(double)>(std::floor));
-    tcc_add_symbol(s, "ceil", (void*)static_cast<double(*)(double)>(std::ceil));
-    tcc_add_symbol(s, "fabs", (void*)static_cast<double(*)(double)>(std::fabs));
-    tcc_add_symbol(s, "fmod", (void*)static_cast<double(*)(double, double)>(std::fmod));
-    tcc_add_symbol(s, "abs", (void*)static_cast<int(*)(int)>(std::abs));
+    tcc_register_symbols(s);
 
-    tcc_add_symbol(s, "log", (void*)static_cast<double(*)(double)>(std::log));
-    tcc_add_symbol(s, "log10", (void*)static_cast<double(*)(double)>(std::log10));
-    tcc_add_symbol(s, "exp", (void*)static_cast<double(*)(double)>(std::exp));
-    tcc_add_symbol(s, "asin", (void*)static_cast<double(*)(double)>(std::asin));
-    tcc_add_symbol(s, "acos", (void*)static_cast<double(*)(double)>(std::acos));
-    tcc_add_symbol(s, "sinh", (void*)static_cast<double(*)(double)>(std::sinh));
-    tcc_add_symbol(s, "cosh", (void*)static_cast<double(*)(double)>(std::cosh));
-    tcc_add_symbol(s, "tanh", (void*)static_cast<double(*)(double)>(std::tanh));
-    tcc_add_symbol(s, "asinh", (void*)static_cast<double(*)(double)>(std::asinh));
-    tcc_add_symbol(s, "acosh", (void*)static_cast<double(*)(double)>(std::acosh));
-    tcc_add_symbol(s, "atanh", (void*)static_cast<double(*)(double)>(std::atanh));
-    tcc_add_symbol(s, "fmin", (void*)static_cast<double(*)(double, double)>(std::fmin));
-    tcc_add_symbol(s, "fmax", (void*)static_cast<double(*)(double, double)>(std::fmax));
-    tcc_add_symbol(s, "round", (void*)static_cast<double(*)(double)>(std::round));
-    tcc_add_symbol(s, "trunc", (void*)static_cast<double(*)(double)>(std::trunc));
+    String libtcc1_path = String(dll_path) + PATH_SEPARATOR + "lib" + PATH_SEPARATOR + "libtcc1.a";
+    if (tcc_add_file(s, libtcc1_path.utf8().get_data()) < 0) {
+        UtilityFunctions::print("error: load_object - could not load libtcc1.a");
+    }
 
-    tcc_add_symbol(s, "snprintf", (void*)snprintf);
-    tcc_add_symbol(s, "memset", (void*)memset);
-    tcc_add_symbol(s, "memcpy", (void*)memcpy);
-    tcc_add_symbol(s, "malloc", (void*)malloc);
-    tcc_add_symbol(s, "free", (void*)free);
+#ifndef _WIN32
+    int libm_ret = tcc_add_library(s, "m");
+    if (libm_ret < 0) {
+        UtilityFunctions::print("warning: load_object - tcc_add_library(m) returned: ", libm_ret);
+    }
+#endif
 
-    if (tcc_add_file(s, object_file.utf8().get_data()) < 0) {
-        UtilityFunctions::print("failed to load object file");
+    String abs_path = object_file;
+    if (!abs_path.begins_with("res://") && !abs_path.begins_with("user://") && !abs_path.is_absolute_path()) {
+        abs_path = "res://" + abs_path;
+    }
+    if (abs_path.begins_with("res://") || abs_path.begins_with("user://")) {
+        abs_path = ProjectSettings::get_singleton()->globalize_path(abs_path);
+    }
+    abs_path = abs_path.replace("\\", "/");
+
+    if (tcc_add_file(s, abs_path.utf8().get_data()) < 0) {
+        UtilityFunctions::print("failed to load object file: ", abs_path);
         tcc_delete(s);
         return;
     }
@@ -1215,9 +1197,6 @@ tcc_add_symbol(s, "godot_get_child_at", (void*)godot_get_child_at);
         tcc_delete(s);
         return;
     }
-
-    // Callbacks stored in signal_connections point into the old module.
-    disconnect_all_signals();
 
     TCCState* old_s = (TCCState*)tcc_state;
     tcc_state = s;
@@ -1240,6 +1219,19 @@ void GDTinyCC::load_object_file() {
         UtilityFunctions::print("error: no input object file!");
         return;
     }
+
+    g_loaded_resources.clear();
+    disconnect_all_signals();
+
+    struct CompileContextGuard {
+        GDTinyCC* previous;
+        explicit CompileContextGuard(GDTinyCC* instance) : previous(g_current_compiling_instance) {
+            g_current_compiling_instance = instance;
+        }
+        ~CompileContextGuard() {
+            g_current_compiling_instance = previous;
+        }
+    } compile_guard(this);
 
     TCCState *s = tcc_new();
     if (!s) {
@@ -1279,177 +1271,53 @@ void GDTinyCC::load_object_file() {
     tcc_set_lib_path(s, dll_path);
     tcc_add_library_path(s, dll_path);
 
-    tcc_add_symbol(s, "godot_print", (void*)godot_print);
-    tcc_add_symbol(s, "godot_print_float", (void*)godot_print_float);
-    tcc_add_symbol(s, "godot_print_int", (void*)godot_print_int);
-    tcc_add_symbol(s, "godot_get_parent", (void*)godot_get_parent);
-    tcc_add_symbol(s, "godot_get_node", (void*)godot_get_node);
-    tcc_add_symbol(s, "godot_get_variant", (void*)godot_get_variant);
-    tcc_add_symbol(s, "godot_set_variant", (void*)godot_set_variant);
-    tcc_add_symbol(s, "godot_instantiate", (void*)godot_instantiate);
-    tcc_add_symbol(s, "godot_create", (void*)godot_create);
-    tcc_add_symbol(s, "godot_add_child", (void*)godot_add_child);
-    tcc_add_symbol(s, "godot_add_child_deferred", (void*)godot_add_child_deferred);
-    tcc_add_symbol(s, "godot_remove_child", (void*)godot_remove_child);
-    tcc_add_symbol(s, "godot_remove_child_deferred", (void*)godot_remove_child_deferred);
-    tcc_add_symbol(s, "godot_get_children_count", (void*)godot_get_children_count);
-tcc_add_symbol(s, "godot_get_child_at", (void*)godot_get_child_at);
-    tcc_add_symbol(s, "godot_find_node", (void*)godot_find_node);
-    tcc_add_symbol(s, "godot_call", (void*)godot_call);
-    tcc_add_symbol(s, "godot_call_pod", (void*)godot_call_pod);
-    //tcc_add_symbol(s, "godot_call_object", (void*)godot_call_object);
-    tcc_add_symbol(s, "godot_queue_free", (void*)godot_queue_free);
-    tcc_add_symbol(s, "godot_get_type_name", (void*)godot_get_type_name);
-    tcc_add_symbol(s, "godot_get_ticks_msec", (void*)godot_get_ticks_msec);
-    tcc_add_symbol(s, "godot_delay_msec", (void*)godot_delay_msec);
-    tcc_add_symbol(s, "godot_get_rendering_server", (void*)godot_get_rendering_server);
-    tcc_add_symbol(s, "godot_get_engine", (void*)godot_get_engine);
-    tcc_add_symbol(s, "godot_get_tree", (void*)godot_get_tree);
-    tcc_add_symbol(s, "godot_get_display_server", (void*)godot_get_display_server);
-    tcc_add_symbol(s, "godot_get_os", (void*)godot_get_os);
-    tcc_add_symbol(s, "godot_get_input", (void*)godot_get_input);
-    tcc_add_symbol(s, "godot_emit_signal", (void*)godot_emit_signal);
-    tcc_add_symbol(s, "godot_connect", (void*)godot_connect);
-    tcc_add_symbol(s, "godot_randf", (void*)godot_randf);
-    tcc_add_symbol(s, "godot_randi", (void*)godot_randi);
-    tcc_add_symbol(s, "godot_randf_range", (void*)godot_randf_range);
-    tcc_add_symbol(s, "godot_randi_range", (void*)godot_randi_range);
-    tcc_add_symbol(s, "godot_randomize", (void*)godot_randomize);
-    tcc_add_symbol(s, "godot_draw_rect", (void*)godot_draw_rect);
-    tcc_add_symbol(s, "godot_draw_circle", (void*)godot_draw_circle);
-    tcc_add_symbol(s, "godot_draw_line", (void*)godot_draw_line);
-    tcc_add_symbol(s, "godot_draw_string", (void*)godot_draw_string);
-    tcc_add_symbol(s, "godot_get_drawingnode", (void*)godot_get_drawingnode);
-    tcc_add_symbol(s, "godot_get_drawingcanvas", (void*)godot_get_drawingcanvas);
-    tcc_add_symbol(s, "godot_is_pressed", (void*)godot_is_pressed);
-    tcc_add_symbol(s, "godot_eventcode",(void*)godot_eventcode);
-    tcc_add_symbol(s, "godot_get_global_mouse_position", (void*)godot_get_global_mouse_position);
-    tcc_add_symbol(s, "godot_load_resource", (void*)godot_load_resource);
-    tcc_add_symbol(s, "godot_get_class_name", (void*)godot_get_class_name);
-    tcc_add_symbol(s, "godot_free_variant", (void*)godot_free_variant);
-    tcc_add_symbol(s, "godot_check_collision", (void*)godot_check_collision);
-    tcc_add_symbol(s, "godot_check_collision_3d", (void*)godot_check_collision_3d);
-    tcc_add_symbol(s, "godot_setup_collision_shape", (void*)godot_setup_collision_shape);
-    tcc_add_symbol(s, "godot_get_physics_server2D", (void*)godot_get_physics_server2D);
-    tcc_add_symbol(s, "godot_get_physics_server3D", (void*)godot_get_physics_server3D);
-    tcc_add_symbol(s, "godot_call_deferred", (void*)godot_call_deferred);
-    tcc_add_symbol(s, "godot_file_open", (void*)godot_file_open);
-    tcc_add_symbol(s, "godot_file_read", (void*)godot_file_read);
-    tcc_add_symbol(s, "godot_file_write", (void*)godot_file_write);
-    tcc_add_symbol(s, "godot_file_close", (void*)godot_file_close);
-    tcc_add_symbol(s, "godot_file_seek", (void*)godot_file_seek);
-    tcc_add_symbol(s, "godot_file_get_position", (void*)godot_file_get_position);
-    tcc_add_symbol(s, "godot_file_eof", (void*)godot_file_eof);
-    tcc_add_symbol(s, "godot_file_get_size", (void*)godot_file_get_size);
-    tcc_add_symbol(s, "godot_file_exists", (void*)godot_file_exists);
-    tcc_add_symbol(s, "godot_directory_exists", (void*)godot_directory_exists);
-    tcc_add_symbol(s, "godot_make_dir", (void*)godot_make_dir);
-    tcc_add_symbol(s, "godot_remove_file", (void*)godot_remove_file);
-    tcc_add_symbol(s, "godot_remove_dir", (void*)godot_remove_dir);
-
-    tcc_add_symbol(s, "godot_tilemaplayer_set_cell", (void*)godot_tilemaplayer_set_cell);
-    tcc_add_symbol(s, "godot_tilemaplayer_set_cell_ex", (void*)godot_tilemaplayer_set_cell_ex);
-    tcc_add_symbol(s, "godot_tilemaplayer_get_cell_source_id", (void*)godot_tilemaplayer_get_cell_source_id);
-    tcc_add_symbol(s, "godot_tilemaplayer_get_cell_atlas_coords", (void*)godot_tilemaplayer_get_cell_atlas_coords);
-    tcc_add_symbol(s, "godot_tilemaplayer_clear", (void*)godot_tilemaplayer_clear);
-    tcc_add_symbol(s, "godot_tilemaplayer_erase_cell", (void*)godot_tilemaplayer_erase_cell);
-    tcc_add_symbol(s, "godot_raycast_2d", (void*)godot_raycast_2d);
-    tcc_add_symbol(s, "godot_is_action_pressed", (void*)godot_is_action_pressed);
-    tcc_add_symbol(s, "godot_is_action_just_pressed", (void*)godot_is_action_just_pressed);
-
-    tcc_add_symbol(s, "sin", (void*)static_cast<double(*)(double)>(std::sin));
-    tcc_add_symbol(s, "cos", (void*)static_cast<double(*)(double)>(std::cos));
-    tcc_add_symbol(s, "tan", (void*)static_cast<double(*)(double)>(std::tan));
-    tcc_add_symbol(s, "atan", (void*)static_cast<double(*)(double)>(std::atan));
-    tcc_add_symbol(s, "atan2", (void*)static_cast<double(*)(double, double)>(std::atan2));
-    tcc_add_symbol(s, "sqrt", (void*)static_cast<double(*)(double)>(std::sqrt));
-    tcc_add_symbol(s, "pow", (void*)static_cast<double(*)(double, double)>(std::pow));
-    tcc_add_symbol(s, "floor", (void*)static_cast<double(*)(double)>(std::floor));
-    tcc_add_symbol(s, "ceil", (void*)static_cast<double(*)(double)>(std::ceil));
-    tcc_add_symbol(s, "fabs", (void*)static_cast<double(*)(double)>(std::fabs));
-    tcc_add_symbol(s, "fmod", (void*)static_cast<double(*)(double, double)>(std::fmod));
-    tcc_add_symbol(s, "abs", (void*)static_cast<int(*)(int)>(std::abs));
-
-    tcc_add_symbol(s, "log", (void*)static_cast<double(*)(double)>(std::log));
-    tcc_add_symbol(s, "log10", (void*)static_cast<double(*)(double)>(std::log10));
-    tcc_add_symbol(s, "exp", (void*)static_cast<double(*)(double)>(std::exp));
-    tcc_add_symbol(s, "asin", (void*)static_cast<double(*)(double)>(std::asin));
-    tcc_add_symbol(s, "acos", (void*)static_cast<double(*)(double)>(std::acos));
-    tcc_add_symbol(s, "sinh", (void*)static_cast<double(*)(double)>(std::sinh));
-    tcc_add_symbol(s, "cosh", (void*)static_cast<double(*)(double)>(std::cosh));
-    tcc_add_symbol(s, "tanh", (void*)static_cast<double(*)(double)>(std::tanh));
-    tcc_add_symbol(s, "asinh", (void*)static_cast<double(*)(double)>(std::asinh));
-    tcc_add_symbol(s, "acosh", (void*)static_cast<double(*)(double)>(std::acosh));
-    tcc_add_symbol(s, "atanh", (void*)static_cast<double(*)(double)>(std::atanh));
-    tcc_add_symbol(s, "fmin", (void*)static_cast<double(*)(double, double)>(std::fmin));
-    tcc_add_symbol(s, "fmax", (void*)static_cast<double(*)(double, double)>(std::fmax));
-    tcc_add_symbol(s, "round", (void*)static_cast<double(*)(double)>(std::round));
-    tcc_add_symbol(s, "trunc", (void*)static_cast<double(*)(double)>(std::trunc));
-
-    tcc_add_symbol(s, "snprintf", (void*)snprintf);
-    tcc_add_symbol(s, "memset", (void*)memset);
-    tcc_add_symbol(s, "memcpy", (void*)memcpy);
-    tcc_add_symbol(s, "malloc", (void*)malloc);
-    tcc_add_symbol(s, "free", (void*)free);
+    tcc_register_symbols(s);
 
     UtilityFunctions::print("dll_path = ", dll_path);
 
     String libtcc1_path = String(dll_path) + PATH_SEPARATOR "lib" PATH_SEPARATOR "libtcc1.a";
-
     UtilityFunctions::print("libtcc1_path = ", libtcc1_path);
 
-    FILE* f = fopen(libtcc1_path.utf8().get_data(), "rb");
-    UtilityFunctions::print(f ? "FILE OK" : "FILE NOT FOUND");
-    if (f) fclose(f);
+    if (tcc_add_file(s, libtcc1_path.utf8().get_data()) < 0) {
+        UtilityFunctions::print("error: load_object_file - could not load libtcc1.a");
+        tcc_delete(s);
+        return;
+    }
 
-    //int ret1 = tcc_add_file(s, libtcc1_path.utf8().get_data());
-    //UtilityFunctions::print("tcc_add_file(libtcc1.a) returned: ", ret1);
-
-    tcc_add_file(s, libtcc1_path.utf8().get_data());
-    
-    //tcc_add_symbol(s, "sin", (void*)(double(*)(double))std::sin);
-    //tcc_add_symbol(s, "cos", (void*)(double(*)(double))std::cos);
-    
-    int libm_ret = tcc_add_library(s, "libm");
-    UtilityFunctions::print("tcc_add_library(libm) returned: ", libm_ret);
-    //if (ret1 < 0) {
-    //    UtilityFunctions::print("error: could not load libtcc1.a");
-    //    tcc_delete(s);
-    //    return;
-    //}
+#ifndef _WIN32
+    int libm_ret = tcc_add_library(s, "m");
+    UtilityFunctions::print("tcc_add_library(m) returned: ", libm_ret);
+#endif
 
     PackedStringArray object_files = input_object_file.split(",");
     for (int i = 0; i < object_files.size(); i++) {
         String obj_file = object_files[i].strip_edges();
         if (obj_file.is_empty()) continue;
 
-        String abs_path = ProjectSettings::get_singleton()->globalize_path(obj_file);
+        String abs_path = obj_file;
+        if (!abs_path.begins_with("res://") && !abs_path.begins_with("user://") && !abs_path.is_absolute_path()) {
+            abs_path = "res://" + abs_path;
+        }
+        if (abs_path.begins_with("res://") || abs_path.begins_with("user://")) {
+            abs_path = ProjectSettings::get_singleton()->globalize_path(abs_path);
+        }
         abs_path = abs_path.replace("\\", "/");
 
         UtilityFunctions::print("object file = ", abs_path);
 
-        int ret2 = tcc_add_file(s, abs_path.utf8().get_data());
-        UtilityFunctions::print("tcc_add_file(object.o) returned: ", ret2);
-
-        if (ret2 < 0) {
-            UtilityFunctions::print("error loading object file");
+        if (tcc_add_file(s, abs_path.utf8().get_data()) < 0) {
+            UtilityFunctions::print("error loading object file: ", abs_path);
             tcc_delete(s);
             return;
         }
     }
 
     UtilityFunctions::print("Relocating now...");
-    int ret3 = tcc_relocate(s);
-    UtilityFunctions::print("tcc_relocate returned: ", ret3);
-
-    if (ret3 < 0) {
+    if (tcc_relocate(s) < 0) {
         UtilityFunctions::print("relocation error");
         tcc_delete(s);
         return;
     }
-
-    // Callbacks stored in signal_connections point into the old module.
-    disconnect_all_signals();
 
     TCCState* old_s = (TCCState*)tcc_state;
     tcc_state = s;
