@@ -539,6 +539,13 @@ you can get the globalvariable health in C:
     godot_print("Globals.health: %d", vg.value.i);
 ```
 
+# if you want to edit the c-files in godot-editor:    
+- copy the editorplugin from demo/addons/gdtinycc_editor into you project    
+- add the plugin in project->projectsettings-> active the plugin    
+- now you see the .h and .c files.
+- activate the syntaxhightlighter in editor with edit->syntaxhighlighting->C (GDTinyCC)
+  
+
 # use the old release(v0.7.7):
 (- copy tinycc-mob (i use version 0.9.28rc https://github.com/TinyCC/tinycc/tree/mob) into src/tinycc-mob   
 - and copy all files from src/tinycc-mob/include (and for windows from src/tinycc-mod/win32/include) to /bin/include  )    
@@ -563,7 +570,7 @@ v0.7.4: found bug crash signal 11
 v0.7.5: terminated some bugs and new bridgefunctions for tilemaplayer, 2draycast and inputaction   
 v0.7.6: terminated some bugs    
 v0.7.7: terminated some bugs, queue_redraw for 2D and new demo julia.c   
-v0.7.8: terminated some bugs - no time to create new binaries...        
+v0.7.8: terminated some bugs, new editorplugin in demo/addons/gdtinycc_editor - no time to create new binaries...        
 
 
 
