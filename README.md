@@ -541,9 +541,9 @@ you can get the globalvariable health in C:
 
 # if you want to edit the c-files in godot-editor:    
 - copy the editorplugin from demo/addons/gdtinycc_editor into you project    
-- add the plugin in project->projectsettings-> active the plugin    
-- now you see the .h and .c files.
-- activate the syntaxhightlighter in editor with edit->syntaxhighlighting->C (GDTinyCC)
+- add the plugin in project->projectsettings-> activate the plugin (checkbutton)        
+- now you see the .h and .c files    
+- activate the syntaxhighlighter in editor with edit->syntaxhighlighting-> C (GDTinyCC)
   
 
 # use the old release(v0.7.7):
