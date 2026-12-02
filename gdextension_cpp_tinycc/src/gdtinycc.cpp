@@ -97,6 +97,7 @@
 #include <godot_cpp/classes/global_constants.hpp>
 #include <godot_cpp/classes/tile_map_layer.hpp>
 #include <godot_cpp/classes/tile_set.hpp>
+#include <godot_cpp/classes/http_request.hpp>
 #include <godot_cpp/godot.hpp>
 
 
@@ -241,6 +242,9 @@ void godot_free_variant(GDExtensionVariant* variant) {
             break;
         case VARTYPE_PACKED_BYTE_ARRAY:
             memdelete(static_cast<godot::PackedByteArray*>(variant->ptr));
+            break;
+        case VARTYPE_PACKED_STRING_ARRAY:
+            memdelete(static_cast<godot::PackedStringArray*>(variant->ptr));
             break;
         //case VARTYPE_PACKED_VECTOR3_ARRAY:
         //    memdelete(static_cast<godot::PackedVector3Array*>(variant->ptr));
@@ -1433,6 +1437,7 @@ const char* godot_get_type_name(int type) {
         case VARTYPE_VECTOR3I: return "VECTOR3I";
         case VARTYPE_COLOR: return "COLOR";
         case VARTYPE_PACKED_BYTE_ARRAY: return "PACKED_BYTE_ARRAY";
+        case VARTYPE_PACKED_STRING_ARRAY: return "PACKED_STRING_ARRAY";
         //case VARTYPE_PACKED_VECTOR3_ARRAY: return "PACKED_VECTOR3_ARRAY";
         case VARTYPE_RECT2: return "RECT2";
         case VARTYPE_RECT2I: return "RECT2I";
@@ -1541,6 +1546,11 @@ void godot_set_variant(void* node_ptr, const char* property, GDExtensionVariant 
         case VARTYPE_PACKED_BYTE_ARRAY:
             if (variant.ptr) {
                 value = godot::Variant(*static_cast<godot::PackedByteArray*>(variant.ptr));
+            }
+            break;
+        case VARTYPE_PACKED_STRING_ARRAY:
+            if (variant.ptr) {
+                value = godot::Variant(*static_cast<godot::PackedStringArray*>(variant.ptr));
             }
             break;
         //case VARTYPE_PACKED_VECTOR3_ARRAY:
@@ -1812,6 +1822,9 @@ void* godot_create(const char* class_name) {
     if (class_name_sn == godot::StringName("Timer")) {
         return static_cast<void*>(memnew(godot::Timer));
     }
+    if (class_name_sn == godot::StringName("HTTPRequest")) {
+        return static_cast<void*>(memnew(godot::HTTPRequest));
+    }
     if (class_name_sn == godot::StringName("Image")) {
         return godot_create_tracked<godot::Image>();
     }
@@ -1896,6 +1909,9 @@ void* godot_create(const char* class_name) {
     //if (class_name_sn == godot::StringName("PackedColorArray")) {
     //    return static_cast<void*>(memnew(godot::PackedColorArray));
     //}
+    if (class_name_sn == godot::StringName("PackedStringArray")) {
+        return static_cast<void*>(memnew(godot::PackedStringArray));
+    }
     //if (class_name_sn == godot::StringName("PackedVector3Array")) {
     //    return static_cast<void*>(memnew(godot::PackedVector3Array));
     //}
@@ -1963,6 +1979,13 @@ godot::Variant variant_from_ext(const GDExtensionVariant& ext) {
                 value = godot::Variant(*static_cast<godot::PackedByteArray*>(ext.ptr));
             } else {
                 value = godot::Variant(godot::PackedByteArray());
+            }
+        } break;
+        case VARTYPE_PACKED_STRING_ARRAY: {
+            if (ext.ptr) {
+                value = godot::Variant(*static_cast<godot::PackedStringArray*>(ext.ptr));
+            } else {
+                value = godot::Variant(godot::PackedStringArray());
             }
         } break;
         //case VARTYPE_PACKED_VECTOR3_ARRAY: {
@@ -2108,6 +2131,13 @@ GDExtensionVariant variant_to_ext(const godot::Variant& value) {
             result.type = VARTYPE_PACKED_BYTE_ARRAY;
             godot::PackedByteArray arr = value;
             result.ptr = memnew(godot::PackedByteArray(arr));
+            break;
+        }
+        case 30:  // PACKED_STRING_ARRAY
+        {
+            result.type = VARTYPE_PACKED_STRING_ARRAY;
+            godot::PackedStringArray arr = value;
+            result.ptr = memnew(godot::PackedStringArray(arr));
             break;
         }
         //case 36:  // PACKED_VECTOR3_ARRAY
@@ -2330,6 +2360,47 @@ void godot_call_pod(void* pod_ptr,
             arr->push_back(static_cast<uint8_t>(args[0].value.i));
             result->type = VARTYPE_INT;
             result->value.i = (int)arr->size();
+            return;
+        }
+        if (strcmp(method_name, "get") == 0 && arg_count == 1) {
+            int idx = args[0].value.i;
+            if (idx >= 0 && idx < (int)arr->size()) {
+                result->type = VARTYPE_INT;
+                result->value.i = (*arr)[idx];
+            }
+            return;
+        }
+    }
+    else if (type_id == 30) {  // PACKED_STRING_ARRAY
+        auto* arr = static_cast<godot::PackedStringArray*>(pod_ptr);
+
+        if (strcmp(method_name, "size") == 0) {
+            result->type = VARTYPE_INT;
+            result->value.i = (int)arr->size();
+            return;
+        }
+        if (strcmp(method_name, "push_back") == 0 && arg_count == 1) {
+            if (args[0].type == VARTYPE_STRING) {
+                arr->push_back(godot::String(args[0].value.s));
+            } else {
+                arr->push_back(variant_from_ext(args[0]));
+            }
+            result->type = VARTYPE_INT;
+            result->value.i = (int)arr->size();
+            return;
+        }
+        if (strcmp(method_name, "get") == 0 && arg_count == 1) {
+            int idx = args[0].value.i;
+            if (idx >= 0 && idx < (int)arr->size()) {
+                godot::String s = (*arr)[idx];
+                godot::PackedByteArray utf8 = s.to_utf8_buffer();
+                result->type = VARTYPE_STRING;
+                int len = (int)MIN(sizeof(result->value.s) - 1, (size_t)utf8.size());
+                if (len > 0) {
+                    memcpy(result->value.s, utf8.ptr(), len);
+                }
+                result->value.s[len] = '\0';
+            }
             return;
         }
     }
