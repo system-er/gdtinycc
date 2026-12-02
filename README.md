@@ -1,4 +1,4 @@
-# GDTinyCC - gdextension C compiler (v0.7.8)             
+# GDTinyCC - gdextension C compiler (v0.7.9)             
 
 integrates tinycc(aka TCC) into a Godot node.     
 compile and execute C code directly in godot(both very fast! no huge external compilerstuff).    
@@ -572,6 +572,7 @@ v0.7.5: terminated some bugs and new bridgefunctions for tilemaplayer, 2draycast
 v0.7.6: terminated some bugs    
 v0.7.7: terminated some bugs, queue_redraw for 2D and new demo julia.c   
 v0.7.8: terminated some bugs, new editorplugin in demo/addons/gdtinycc_editor - no time to create new binaries...        
+v0.7.9: terminated some bugs - no time to create new binaries...      
 
 
 
