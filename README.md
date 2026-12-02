@@ -7,7 +7,8 @@ WIP (work in progress) - programmed with godot 4.5, tinycc-mob
 the powerful commands godot_get_variant/godot_set_variant and godot_call/godot_call_deferred reach all properties and methods!     
 It's time to dust off the old Kernighan/Ritchie C bible and get it out of the cupboard.    
     
-edit your c-files with the editor of your choice          
+edit your c-files with the editor of your choice     
+(or in godot-editor with editorplugin from demo/addons/gdtinycc_editor->description down)              
 and choose the name of the .c-file in the GDTinyCC-node in inspector.      
 v0.7.0: now with HOT-RELOAD with function recompile.    
 
