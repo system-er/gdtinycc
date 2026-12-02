@@ -1,3 +1,9 @@
+// example test_ai.c for gdtinycc https://github.com/system-er/gdtinycc/tree/main
+// chat with a local llama-server-ai on port 8080
+// download ai for example qwen2.5-0.5b-instruct-q4_k_m.gguf
+// start llama-server with the model:
+// llama-server.exe -m qwen2.5-0.5b-instruct-q4_k_m.gguf --port 8080
+
 #include <stddef.h>
 #include <stdio.h>
 #include <string.h>
