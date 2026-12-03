@@ -90,8 +90,7 @@ func _scan_number(text: String, start: int) -> int:
 	while i < text.length() and _is_digit(text[i]):
 		i += 1
 
-	# Nur ein Punkt mit mindestens einer Ziffer dahinter ist eine Zahl (.5, 1.0).
-	# ".." bleibt dadurch uncoloriert.
+	# number
 	if i < text.length() and text[i] == "." and not (i + 1 < text.length() and text[i + 1] == "."):
 		i += 1
 		while i < text.length() and _is_digit(text[i]):
@@ -127,9 +126,6 @@ func _fill(colors: Array, start: int, end: int, color: Color) -> void:
 	for i in range(start, end):
 		colors[i] = color
 
-# Eine Highlight-Region endet in Godot erst beim nächsten color_map-Eintrag.
-# Deshalb muss auch die Rückkehr zur Standardfarbe ein eigener Eintrag sein,
-# sonst wird der Rest der Zeile mitgefärbt.
 func _colors_to_map(colors: Array, default_color: Color) -> Dictionary:
 	var color_map: Dictionary = {}
 	var previous := default_color
@@ -152,7 +148,6 @@ func _get_line_syntax_highlighting(line: int) -> Dictionary:
 	var default_color := _default_color()
 	var stripped := text.strip_edges()
 
-	# Ganze Zeilen wie bisher behandeln.
 	if stripped.begins_with("//") or stripped.begins_with("/*") or stripped.begins_with("*") or stripped.begins_with("*/"):
 		return { 0: { "color": COLOR_COMMENT } }
 	if stripped.begins_with("#"):
