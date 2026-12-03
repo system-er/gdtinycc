@@ -573,6 +573,7 @@ v0.7.6: terminated some bugs
 v0.7.7: terminated some bugs, queue_redraw for 2D and new demo julia.c   
 v0.7.8: terminated some bugs, new editorplugin in demo/addons/gdtinycc_editor - no time to create new binaries...        
 v0.7.9: terminated some bugs, new example test_ai.c - no time to create new binaries...      
+	and changed bug in gdtinycc_editor-plugin in c_syntax_highlighter.gd    
 
 
 
