@@ -534,7 +534,7 @@ GDTinyCC::GDTinyCC() {
         return;
     }
     //_current_instance = this;
-    UtilityFunctions::print("GDTinyCC v0.7.4 started.");
+    UtilityFunctions::print("GDTinyCC started.");
     // The C-side callbacks are only invoked when the corresponding process
     // notification is enabled on the node. Overriding the virtuals alone is
     // not enough for GDExtension classes.
