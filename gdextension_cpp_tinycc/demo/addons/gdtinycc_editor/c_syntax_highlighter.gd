@@ -2,12 +2,17 @@
 extends EditorSyntaxHighlighter
 class_name CSyntaxHighlighter
 
-const COLOR_KEYWORD := Color(0.78, 0.47, 0.85)		# pink
-const COLOR_TYPE := Color(0.36, 0.71, 0.91)			# blue
-const COLOR_STRING := Color(0.60, 0.76, 0.47)		# green
+#const COLOR_KEYWORD := Color(0.78, 0.47, 0.85)		# pink
+const COLOR_KEYWORD := Color(1.0, 0.0, 1.0)		# pink
+#const COLOR_TYPE := Color(0.36, 0.71, 0.91)			# blue
+const COLOR_TYPE := Color(0.0, 0.0, 1.0)			# blue
+#const COLOR_STRING := Color(0.60, 0.76, 0.47)		# green
+const COLOR_STRING := Color(0.0, 1.0, 0.0)		# green
 const COLOR_COMMENT := Color(0.45, 0.50, 0.55)		# grey
-const COLOR_NUMBER := Color(0.82, 0.60, 0.40)		# orange
-const COLOR_GODOT := Color(0.34, 0.71, 0.76)		# cyan
+#const COLOR_NUMBER := Color(0.82, 0.60, 0.40)		# orange
+const COLOR_NUMBER := Color(1.0, 0.6, 0.0)		# orange
+#const COLOR_GODOT := Color(0.34, 0.71, 0.76)		# cyan
+const COLOR_GODOT := Color(0.0, 1.0, 1.0)		# cyan
 const COLOR_PREPROCESSOR := Color(0.90, 0.55, 0.35)	# orange-red
 
 const KEYWORDS = [
