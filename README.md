@@ -551,7 +551,7 @@ you can get the globalvariable health in C:
 - build tinycc for your OS...   
   (if libtcc1.a is after build in src/tinycc-mob copy to src/tinycc-mob/lib)    
 - copy libtcc1.a into demo/bin/lib (from  build or copy from a tinycc-mob release...)    
-- copy godot-cpp version 4.5 to directory godot-cpp    
+- copy godot-cpp (version for your godot4.x) to directory godot-cpp    
 - start scons    
 
 (tested on ubuntu 24.4 and windows 11)    
