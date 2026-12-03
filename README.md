@@ -14,8 +14,7 @@ v0.7.0: now with HOT-RELOAD with function recompile.
 
 - compile and run c-source-file just in time (filename *.c in inspector in "Source File")    
   more than one filename separated with comma, the main-file first (for example "res://src/main.c,res://src/add.c" - the add.h is included in add.c - projects with modularization possible )    
-- save the compiled program in an objectfile (filename *.o in inspector in "Output Object File" -    
-  dont forget to press return)    
+- save the compiled program in an objectfile (filename *.o in inspector in "Output Object File" - dont forget to press return)    
 - load and run the saved program from an objectfile (filename *.o in inspector in "Input Object File" -
   dont forget to press return)       
   the input object-file must be in the bin-directory (or use a path)        
