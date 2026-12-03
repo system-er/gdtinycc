@@ -1,7 +1,7 @@
 # GDTinyCC - gdextension C compiler (v0.7.9)             
 
 integrates tinycc(aka TCC) into a Godot node.    
-(TCC is distributed under the LGPL-2.1 license)     
+(please note - TCC is distributed under the LGPL-2.1 license)     
 compile and execute C code directly in godot(both very fast! no huge external compilerstuff).    
 WIP (work in progress) - programmed with godot 4.5 and up, tinycc-mob     
 ***NEW*** : successful tested with godot v4.8 RC1    
