@@ -564,7 +564,7 @@ v0.7.5: terminated some bugs and new bridgefunctions for tilemaplayer, 2draycast
 v0.7.6: terminated some bugs    
 v0.7.7: terminated some bugs, queue_redraw for 2D and new demo julia.c   
 v0.7.8: terminated some bugs, new editorplugin in demo/addons/gdtinycc_editor    
-v0.7.9: terminated some bugs, new example test_ai.c, changed bug in gdtinycc_editor-plugin in c_syntax_highlighter.gd    
+v0.7.9: terminated some bugs, changed bug in gdtinycc_editor-plugin in c_syntax_highlighter.gd    
 
 
 
